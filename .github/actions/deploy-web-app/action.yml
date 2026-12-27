@@ -1,0 +1,13 @@
+name: deploy-web-app
+description: Confirm the verified static PWA artifact is ready for web hosting.
+runs:
+  using: composite
+  steps:
+    - name: Verify static web assets
+      shell: bash
+      run: |
+        test -f dist/index.html
+        test -f dist/sw.js
+        test -f dist/manifest.json
+        test -f dist/sql-wasm.wasm
+        echo "Verified static PWA artifact is ready for web-app deploy"

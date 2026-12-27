@@ -1,0 +1,75 @@
+name: IronGrindr CI & Release
+
+on:
+  push:
+    branches: [develop, staging, main]
+    tags: ['v*']
+  pull_request:
+    branches: [develop, staging, main]
+  workflow_dispatch:
+
+concurrency:
+  group: irongrindr-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build verified PWA artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: ./.github/actions/build
+
+  compare-production:
+    name: Compare production screenshots
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/fetch-artifacts
+      - uses: ./.github/actions/verify-assets
+      - uses: ./.github/actions/compare-images
+
+  deploy-web-app:
+    name: Prepare static web-app deploy
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/fetch-artifacts
+      - uses: ./.github/actions/verify-assets
+      - uses: ./.github/actions/deploy-web-app
+
+  deploy-container:
+    name: Build optional container
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/fetch-artifacts
+      - uses: ./.github/actions/verify-assets
+      - uses: ./.github/actions/deploy-container
+
+  deploy-release:
+    name: Publish immutable tagged beta
+    needs: [build, compare-production]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/fetch-artifacts
+      - uses: ./.github/actions/verify-assets
+      - uses: ./.github/actions/deploy-release

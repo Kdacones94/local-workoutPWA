@@ -1,0 +1,27 @@
+{
+  "name": "IronGrindr",
+  "shortName": "IronGrindr",
+  "package": "irongrindr",
+  "version": "0.5.0",
+  "description": "Local-first strength tracker PWA with embedded SQLite 3 WASM.",
+  "themeColor": "#030604",
+  "backgroundColor": "#030604",
+  "iconSource": "application/IronGrindr.png",
+  "icons": {
+    "pwa192": "public/pwa-192x192.png",
+    "pwa512": "public/pwa-512x512.png",
+    "maskable512": "public/pwa-maskable-512x512.png",
+    "appleTouch": "public/apple-touch-icon.png",
+    "favicon": "public/favicon.ico",
+    "svg": "public/icon.svg"
+  },
+  "hosting": {
+    "pathsFile": "env/paths.env",
+    "buildOutput": "dist",
+    "projectVhost": "vhost/html",
+    "siteDirectory": "/var/www/irongrindr",
+    "staticSiteRoot": "/var/www/irongrindr/html",
+    "sitesAvailable": "/etc/nginx/sites-available/irongrindr",
+    "sitesEnabled": "/etc/nginx/sites-enabled/irongrindr"
+  }
+}

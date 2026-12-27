@@ -1,0 +1,24 @@
+{
+  "name": "irongrindr-vendor",
+  "hosting": {
+    "staticServer": "nginx",
+    "pathsFile": "env/paths.env",
+    "siteDirectory": "/var/www/irongrindr",
+    "siteRoot": "/var/www/irongrindr/html",
+    "sitesAvailable": "/etc/nginx/sites-available/irongrindr",
+    "sitesEnabled": "/etc/nginx/sites-enabled/irongrindr",
+    "vhostConfig": "nginx.local.conf",
+    "php": false
+  },
+  "frontend": {
+    "react": "19",
+    "vite": "8",
+    "tailwindcss": "4",
+    "pwa": "vite-plugin-pwa / Workbox",
+    "sqlite": "sql.js WebAssembly"
+  },
+  "optionalCompanion": {
+    "framework": "FastAPI",
+    "database": "SQLite WAL"
+  }
+}

@@ -1,0 +1,10 @@
+name: fetch-artifacts
+description: Download the verified IronGrindr build artifact.
+runs:
+  using: composite
+  steps:
+    - name: Download verified artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: irongrindr-build
+        path: .

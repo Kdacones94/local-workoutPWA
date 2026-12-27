@@ -1,0 +1,8 @@
+name: verify-assets
+description: Verify the fetched PWA build, manifests, checksums, WASM runtime, and SBOM.
+runs:
+  using: composite
+  steps:
+    - name: Verify assets
+      shell: bash
+      run: bash ./scripts/verify-assets.sh

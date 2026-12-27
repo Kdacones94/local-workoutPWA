@@ -1,0 +1,13 @@
+name: deploy-container
+description: Build the optional Docker image from the verified source tree.
+inputs:
+  tag:
+    description: Docker image tag
+    required: false
+    default: irongrindr-pwa:ci
+runs:
+  using: composite
+  steps:
+    - name: Build container
+      shell: bash
+      run: docker build -t "${{ inputs.tag }}" .

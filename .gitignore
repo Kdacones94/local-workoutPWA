@@ -1,0 +1,52 @@
+# Dependencies and build output
+node_modules/
+build/
+dist/
+dev-dist/
+coverage/
+release/
+
+# Local environment and machine paths
+.env*
+!.env.example
+env/paths.env
+
+# Secrets, keys, and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+.npmrc
+id_rsa
+id_ed25519
+
+# Local databases, exports, and vaults
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.strongvault.json
+
+# Generated release metadata
+*.sbom.json
+checksums.txt
+
+# Python and local tooling
+__pycache__/
+.venv/
+*.pyc
+
+# Published nginx trees
+vhost/html/*
+!vhost/html/.gitkeep
+vhost/html.backup/
+
+# Local editor state
+.vscode/
+*.code-workspace
+
+# OS and logs
+.DS_Store
+*.log
