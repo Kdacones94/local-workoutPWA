@@ -1,14 +1,16 @@
-# IronGrindr — Local-First & Open Source Strength Tracker
-
 <p align="center">
   <img src="./docs/images/app-icon.png" alt="IronGrindr app icon" width="96" height="96" />
 </p>
 
-> **For the people who use the gym to work out — doesn't tell you anyone's location based on distance in feet!**
+# IronGrindr — Free Mobile Local-First App & Open Source Strength Tracker
+> A SmartGYM ios inspired application | FREE | Own Your Data | No Cloud or External Servers Needed | Progressive Web Application | NO MORE PAYWALLS | IOS | ANDROID | MULTI-PLATFORM
 
-**IronGrindr** is a **100% local-first & open-source** strength training Progressive Web App (PWA) styled in an Obsidian & Dark Emerald Liquid Glass aesthetic. Every workout, superset timer, RPE rating, body-weight weigh-in, and progressive overload milestone runs offline in your browser backed by an embedded **WebAssembly SQLite 3 (`sql.js`)** engine + **IndexedDB v2**—zero cloud logins, zero geolocation, and zero telemetry.
+This application was inspired by the free user features of the SmartGYM app. I thought to myself... If they can provide a generous amount of features for free.. Lets see if I can build one that is local only.. I have had my own version of this application for a while now. So I decided to put out a beta version to see how it works with different systems. I plan on updating a lot of functionality. However, build this app as a Cloudflare Worker at first. So I am in the process of transitioning the entire app to a Progressive Web App that runs like a native app. I also am going to make sure to update the analytics because they aren't up to speed. I did add a bunch of visualizations and a cool highlighter tool that shows the body parts you workout and forgot to make this production ready. 
 
-> ⚠️ **Personal-Use & Non-Medical Disclaimer:** IronGrindr is a personal open-source training project built for personal gym logging. The author is **not** a medical professional, physical therapist, or certified strength coach. Nothing in this application (including 1RM formulas, Gainz Cliff plateau curves, or Push/Pull variation suggestions) constitutes medical, health, or rehabilitation advice.
+USE AT OWN RISK. This is a beta test version that is just wanting to get feedback. Establish lists of features people want to see. Maybe get some feedback on design of the ui and also other related features. You can also create a custom automated export workflow on your own hardware to back up the data. You can also export the database file and EVEN USE SQL IN THE APP THE VIEW IT.... It also has basic starter info for those of you who are new to using fitness apps. 
+
+> **IronGrindr** is a **100% local-first & open-source** strength training Progressive Web App (PWA) styled in an Obsidian & Dark Emerald Liquid Glass aesthetic. Every workout, superset timer, RPE rating, body-weight weigh-in, and progressive overload milestone runs offline in your browser backed by an embedded **WebAssembly SQLite 3 (`sql.js`)** engine + **IndexedDB v2**—zero cloud logins, zero geolocation, and zero telemetry.
+
 
 ---
 
@@ -109,6 +111,10 @@ The project root keeps the README, packaging files (`package.json`, `package-loc
 - **[Optional companion](./companion/README.md)** — FastAPI companion code, including the `services/` helpers that save drafts, finished workouts, and exports.
 - **[Data Pipeline & Orchestration](./docs/DATA_PIPELINE.md)** — Exact file anatomy produced by *Download Pipeline Package (.zip)* and *Export Now to Folder*, plus Pandas & DuckDB ingestion recipes.
 - **[Visual User Guide & FAQ](./docs/USER_GUIDE_AND_FAQ.md)** — Step-by-step feature walkthroughs with pictures and answers to common setup, PWA, SQLite, and Gainz Cliff questions.
+
+
+> ⚠️ **Personal-Use & Non-Medical Disclaimer:** IronGrindr is a personal open-source training project built for personal gym logging. The author is **not** a medical professional, physical therapist, or certified strength coach. Nothing in this application (including 1RM formulas, Gainz Cliff plateau curves, or Push/Pull variation suggestions) constitutes medical, health, or rehabilitation advice.
+
 
 ---
 
