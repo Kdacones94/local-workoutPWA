@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Play, Pause, RotateCcw, Volume2, VolumeX, X, ChevronDown, ChevronUp, Plus, Minus } from 'lucide-react';
 import { formatTimeDigital } from '../lib/calculations';
 import { soundManager } from '../lib/sound';
+import { LocalStorageManager } from '../lib/storage';
 
 interface RestTimerProps {
   initialSeconds: number;
@@ -20,7 +21,9 @@ export const RestTimerOverlay: React.FC<RestTimerProps> = ({
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
   const [isRunning, setIsRunning] = useState(isActive);
   const [isMinimized, setIsMinimized] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(
+    () => LocalStorageManager.getPreferences().soundEnabled
+  );
 
   // Reset when initialSeconds prop updates
   useEffect(() => {
@@ -37,8 +40,11 @@ export const RestTimerOverlay: React.FC<RestTimerProps> = ({
         if (prev <= 1) {
           clearInterval(timer);
           setIsRunning(false);
-          if (soundEnabled) {
+          const prefs = LocalStorageManager.getPreferences();
+          if (soundEnabled && prefs.soundEnabled) {
             soundManager.playRestTimerComplete();
+          } else if (prefs.vibrateEnabled && typeof navigator !== 'undefined' && navigator.vibrate) {
+            navigator.vibrate([200, 100, 200]);
           }
           if (onFinish) onFinish();
           return 0;

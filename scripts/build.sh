@@ -27,7 +27,6 @@ echo -e "${GREEN}✓ Previous output cleaned.${NC}"
 # Step 3: Production Build
 echo -e "\n${YELLOW}[3/4] Building production assets & service worker with Vite...${NC}"
 npm run build
-python3 ./scripts/write-manifests.py
 echo -e "${GREEN}✓ Vite compilation and PWA service worker generation complete.${NC}"
 
 # Step 4: Verification of PWA & SQLite WASM Artifacts

@@ -45,7 +45,7 @@ Storage locations for the built PWA, project vhost, nginx static root, icons, an
 4. Under each environment, define **Environment Variables** (non-sensitive):
    - `DEPLOY_URL` — Public URL shown in GitHub Deployment badges (e.g., `https://staging.irongrindr.example.com`)
    - `VITE_API_BASE_URL` — e.g. `/api` for `staging`, `""` for `production`
-   - `VITE_ENABLE_COMPANION_SYNC` — `true` (`development`/`staging`) or `false` (`production`)
+   - `VITE_ENABLE_COMPANION_SYNC` — `false` by default in `development`, `staging`, and `production`. Enable it only for a later companion test, after that server has login and a tight origin list
    - `VITE_DEFAULT_UNIT` — `lbs` or `kg`
 5. Optional container deploys use Docker or Compose.
 

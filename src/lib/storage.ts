@@ -109,8 +109,18 @@ export interface DatabaseSnapshot {
   };
 }
 
+function defaultWeightUnit(): 'lbs' | 'kg' {
+  try {
+    const envUnit = (import.meta as ImportMeta & { env?: { VITE_DEFAULT_UNIT?: string } }).env
+      ?.VITE_DEFAULT_UNIT;
+    return envUnit === 'kg' ? 'kg' : 'lbs';
+  } catch {
+    return 'lbs';
+  }
+}
+
 const DEFAULT_PREFERENCES: UserPreferences = {
-  weightUnit: 'lbs',
+  weightUnit: defaultWeightUnit(),
   defaultRestSeconds: 90,
   soundEnabled: true,
   vibrateEnabled: true,
@@ -561,12 +571,19 @@ async function idbPutSetting(key: string, value: unknown): Promise<void> {
 export class LocalStorageManager {
   private static initialized = false;
   private static initPromise: Promise<void> | null = null;
+  private static initError: Error | null = null;
+
+  public static getInitError(): Error | null {
+    return this.initError;
+  }
 
   // Read-through in-memory caches for instant local-first UI reads
   private static workoutsCache: Workout[] | null = null;
   private static routinesCache: Routine[] | null = null;
   private static exercisesCache: Exercise[] | null = null;
   private static prsCache: PersistedPersonalRecord[] | null = null;
+  private static bodyWeightsCache: BodyWeightEntry[] | null = null;
+  private static quickNotesCache: QuickNote[] | null = null;
 
   public static async requestPersistentStorage(): Promise<boolean> {
     try {
@@ -654,12 +671,27 @@ export class LocalStorageManager {
           await idbPutSetting('pipeline_config', this.getPipelineConfig());
         }
 
-        // 8. Synchronize standalone SQLite WASM database engine
+        // 8. Restore an in-progress workout from IndexedDB if localStorage lost it
+        await this.restoreActiveWorkoutFromIndexedDB();
+
+        // 9. Synchronize standalone SQLite WASM database engine
         await this.syncSQLiteMirror();
 
+        this.bodyWeightsCache = await this.getBodyWeights();
+        this.quickNotesCache = await this.getQuickNotes();
+
         this.initialized = true;
+        this.initError = null;
       } catch (err) {
-        console.error('Failed to initialize local database:', err);
+        const error = err instanceof Error ? err : new Error(String(err));
+        this.initError = error;
+        const indexedDbAvailable =
+          typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
+        if (indexedDbAvailable) {
+          console.error('Failed to initialize local database:', error);
+          throw error;
+        }
+        this.initialized = true;
       } finally {
         this.initPromise = null;
       }
@@ -1071,6 +1103,24 @@ export class LocalStorageManager {
     notifyListeners();
   }
 
+  public static async deleteExercise(exerciseId: string): Promise<void> {
+    this.exercisesCache = null;
+    try {
+      const db = await openDB();
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(STORE_EXERCISES, 'readwrite');
+        const req = tx.objectStore(STORE_EXERCISES).delete(exerciseId);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    } catch {
+      const list = (await this.getExercises()).filter((exercise) => exercise.id !== exerciseId);
+      localStorage.setItem('sl_exercises', JSON.stringify(list));
+    }
+    this.syncSQLiteMirror().catch(() => {});
+    notifyListeners();
+  }
+
   // --- ACTIVE WORKOUT (Live in-progress session) ---
   public static getActiveWorkout(): Workout | null {
     try {
@@ -1079,6 +1129,17 @@ export class LocalStorageManager {
     } catch {
       return null;
     }
+  }
+
+  public static async restoreActiveWorkoutFromIndexedDB(): Promise<Workout | null> {
+    const current = this.getActiveWorkout();
+    if (current) return current;
+    const stored = await idbGetSetting<Workout | null>('active_workout');
+    if (stored && stored.id) {
+      localStorage.setItem('sl_active_workout', JSON.stringify(stored));
+      return stored;
+    }
+    return null;
   }
 
   public static setActiveWorkout(workout: Workout | null): void {
@@ -1097,6 +1158,9 @@ export class LocalStorageManager {
 
   // --- BODY WEIGHT ENTRIES ---
   public static getBodyWeightsSync(): BodyWeightEntry[] {
+    if (this.bodyWeightsCache) {
+      return [...this.bodyWeightsCache];
+    }
     try {
       const raw = localStorage.getItem('sl_body_weights');
       if (!raw) return [];
@@ -1118,12 +1182,15 @@ export class LocalStorageManager {
       const dbList = await idbGetAll<BodyWeightEntry>(STORE_BODY_WEIGHTS);
       if (dbList.length > 0) {
         dbList.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        this.bodyWeightsCache = dbList;
         return dbList;
       }
     } catch {
       // fallback
     }
-    return this.getBodyWeightsSync();
+    const fallback = this.getBodyWeightsSync();
+    this.bodyWeightsCache = fallback;
+    return fallback;
   }
 
   public static async saveBodyWeight(entry: BodyWeightEntry): Promise<void> {
@@ -1139,6 +1206,7 @@ export class LocalStorageManager {
         new Date(a.date).getTime() - new Date(b.date).getTime()
     );
     localStorage.setItem('sl_body_weights', JSON.stringify(list));
+    this.bodyWeightsCache = list;
 
     try {
       const db = await openDB();
@@ -1161,6 +1229,7 @@ export class LocalStorageManager {
         new Date(a.date).getTime() - new Date(b.date).getTime()
     );
     localStorage.setItem('sl_body_weights', JSON.stringify(sorted));
+    this.bodyWeightsCache = sorted;
     try {
       const db = await openDB();
       await new Promise<void>((resolve, reject) => {
@@ -1181,6 +1250,7 @@ export class LocalStorageManager {
   public static async deleteBodyWeight(id: string): Promise<void> {
     const list = this.getBodyWeightsSync().filter((e) => e.id !== id);
     localStorage.setItem('sl_body_weights', JSON.stringify(list));
+    this.bodyWeightsCache = list;
     try {
       const db = await openDB();
       await new Promise<void>((resolve, reject) => {
@@ -1198,6 +1268,9 @@ export class LocalStorageManager {
 
   // --- QUICK TRAINING NOTES ---
   public static getQuickNotesSync(): QuickNote[] {
+    if (this.quickNotesCache) {
+      return [...this.quickNotesCache];
+    }
     try {
       const raw = localStorage.getItem('sl_quick_notes');
       if (!raw) return [];
@@ -1222,7 +1295,7 @@ export class LocalStorageManager {
     try {
       const dbNotes = await idbGetAll<QuickNote>(STORE_QUICK_NOTES);
       if (dbNotes.length > 0) {
-        return dbNotes.sort((a, b) => {
+        const sorted = dbNotes.sort((a, b) => {
           if (a.isPinned && !b.isPinned) return -1;
           if (!a.isPinned && b.isPinned) return 1;
           return (
@@ -1230,15 +1303,20 @@ export class LocalStorageManager {
             new Date(a.updatedAt || a.createdAt).getTime()
           );
         });
+        this.quickNotesCache = sorted;
+        return sorted;
       }
     } catch {
       // fallback
     }
-    return this.getQuickNotesSync();
+    const fallback = this.getQuickNotesSync();
+    this.quickNotesCache = fallback;
+    return fallback;
   }
 
   private static async saveQuickNotesBulk(notes: QuickNote[]): Promise<void> {
     localStorage.setItem('sl_quick_notes', JSON.stringify(notes));
+    this.quickNotesCache = notes;
     try {
       const db = await openDB();
       await new Promise<void>((resolve, reject) => {
@@ -1264,6 +1342,7 @@ export class LocalStorageManager {
       list.unshift(updatedNote);
     }
     localStorage.setItem('sl_quick_notes', JSON.stringify(list));
+    this.quickNotesCache = list;
 
     try {
       const db = await openDB();
@@ -1283,6 +1362,7 @@ export class LocalStorageManager {
   public static async deleteQuickNote(id: string): Promise<void> {
     const list = this.getQuickNotesSync().filter((n) => n.id !== id);
     localStorage.setItem('sl_quick_notes', JSON.stringify(list));
+    this.quickNotesCache = list;
     try {
       const db = await openDB();
       await new Promise<void>((resolve, reject) => {
@@ -1542,7 +1622,7 @@ export class LocalStorageManager {
     mode: 'merge' | 'replace' = 'merge'
   ): Promise<{ workoutsImported: number; exercisesImported: number; routinesImported: number }> {
     if (!snapshot || snapshot.schema !== 'strong-local-db-v2' || !snapshot.data) {
-      throw new Error('Invalid StrongLocalDB v2 snapshot file.');
+      throw new Error('Invalid IronGrindr v2 snapshot file.');
     }
 
     const expectedChecksum = await computeSHA256(snapshot.data);
@@ -1600,28 +1680,24 @@ export class LocalStorageManager {
 
   // --- SQLITE STANDALONE ENGINE SYNC, IMPORT & DEMO DATA ---
   public static async syncSQLiteMirror(): Promise<void> {
-    try {
-      const [workouts, exercises, routines, personalRecords, bodyWeights, quickNotes] =
-        await Promise.all([
-          this.getWorkouts(),
-          this.getExercises(),
-          this.getRoutines(),
-          this.getPersonalRecords(),
-          this.getBodyWeights(),
-          this.getQuickNotes(),
-        ]);
+    const [workouts, exercises, routines, personalRecords, bodyWeights, quickNotes] =
+      await Promise.all([
+        this.getWorkouts(),
+        this.getExercises(),
+        this.getRoutines(),
+        this.getPersonalRecords(),
+        this.getBodyWeights(),
+        this.getQuickNotes(),
+      ]);
 
-      await SQLiteLocalEngine.syncFullState({
-        workouts,
-        exercises,
-        routines,
-        personalRecords,
-        bodyWeights,
-        quickNotes,
-      });
-    } catch {
-      // ignore if SQLite WASM failed to load in restricted environments
-    }
+    await SQLiteLocalEngine.syncFullState({
+      workouts,
+      exercises,
+      routines,
+      personalRecords,
+      bodyWeights,
+      quickNotes,
+    });
   }
 
   public static async importSQLiteDatabaseFile(
@@ -1646,6 +1722,11 @@ export class LocalStorageManager {
       this.routinesCache = null;
       this.exercisesCache = null;
       this.prsCache = null;
+      this.setActiveWorkout(null);
+      localStorage.removeItem('sl_preferences');
+      localStorage.removeItem('sl_pipeline_config');
+      localStorage.removeItem('sl_body_weights');
+      localStorage.removeItem('sl_quick_notes');
     }
 
     await this.saveExercises(parsed.exercises.length > 0 ? parsed.exercises : DEFAULT_EXERCISES);
@@ -1682,6 +1763,8 @@ export class LocalStorageManager {
     this.routinesCache = null;
     this.exercisesCache = null;
     this.prsCache = null;
+    this.bodyWeightsCache = null;
+    this.quickNotesCache = null;
 
     try {
       const db = await openDB();
@@ -1698,8 +1781,42 @@ export class LocalStorageManager {
     }
     localStorage.clear();
     localStorage.setItem('sl_cleared_clean', 'true');
+    this.setActiveWorkout(null);
     this.initialized = false;
     await this.init();
     notifyListeners();
+  }
+
+  public static workoutImportKey(workout: Workout): string {
+    const day = (workout.startTime || '').slice(0, 10);
+    return `${day}::${(workout.name || '').trim().toLowerCase()}`;
+  }
+
+  public static async importWorkoutsSkippingDuplicates(
+    incoming: Workout[]
+  ): Promise<{ imported: number; skipped: number }> {
+    const existing = await this.getWorkouts();
+    const seen = new Set(existing.map((workout) => this.workoutImportKey(workout)));
+    const fresh = incoming.filter((workout) => {
+      const key = this.workoutImportKey(workout);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (fresh.length > 0) {
+      await this.saveWorkouts([...existing, ...fresh]);
+    }
+    return { imported: fresh.length, skipped: incoming.length - fresh.length };
+  }
+
+  public static async mergeImportedExercises(incoming: Exercise[]): Promise<number> {
+    if (incoming.length === 0) return 0;
+    const existing = await this.getExercises();
+    const names = new Set(existing.map((exercise) => exercise.name.trim().toLowerCase()));
+    const additions = incoming.filter((exercise) => !names.has(exercise.name.trim().toLowerCase()));
+    if (additions.length > 0) {
+      await this.saveExercises([...existing, ...additions]);
+    }
+    return additions.length;
   }
 }

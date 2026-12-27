@@ -18,6 +18,8 @@ const MUSCLE_GROUPS: MuscleGroup[] = [
   'Arms',
   'Core',
   'Cardio',
+  'Full Body',
+  'Other',
 ];
 
 const EQUIPMENT_TYPES: EquipmentType[] = [
@@ -28,6 +30,8 @@ const EQUIPMENT_TYPES: EquipmentType[] = [
   'Bodyweight',
   'Smith Machine',
   'Kettlebell',
+  'Bands',
+  'Other',
 ];
 
 export const AddExerciseModal: React.FC<AddExerciseModalProps> = ({

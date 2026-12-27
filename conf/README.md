@@ -34,9 +34,9 @@ Vite `VITE_*` values are bundled into the PWA. Path variables stay on the machin
 | `IRONGRINDR_NGINX_PORT` | `8080` | Local nginx listen port rendered into the installed vhost |
 | `DATABASE_FILE` | `irongrindr.db` | Optional local companion SQLite file |
 | `IRONGRINDR_COMPANION_DATABASE_FILE` | `/data/irongrindr.db` | Docker / Compose companion SQLite file |
-| `IRONGRINDR_BROWSER_IDB_NAME` | `StrongLocalDB` | Browser IndexedDB workout store |
-| `IRONGRINDR_BROWSER_SQLITE_IDB_NAME` | `IronGrindrSQLiteBinaryDB` | Browser SQLite binary store |
-| `IRONGRINDR_BROWSER_SQLITE_FILE` | `irongrindr_main.sqlite` | OPFS / IndexedDB SQLite filename |
+| `IRONGRINDR_BROWSER_IDB_NAME` | `StrongLocalDB` | Label only. The app still hardcodes IndexedDB `StrongLocalDB` |
+| `IRONGRINDR_BROWSER_SQLITE_IDB_NAME` | `IronGrindrSQLiteBinaryDB` | Label only. The app still hardcodes this SQLite binary store |
+| `IRONGRINDR_BROWSER_SQLITE_FILE` | `irongrindr_main.sqlite` | Label only. Changing these values does not move existing phone or browser data |
 
 ## Derived nginx paths
 

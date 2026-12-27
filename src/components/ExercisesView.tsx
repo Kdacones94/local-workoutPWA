@@ -20,6 +20,8 @@ const MUSCLE_GROUPS: MuscleGroup[] = [
   'Arms',
   'Core',
   'Cardio',
+  'Full Body',
+  'Other',
 ];
 
 const EQUIPMENT_TYPES: EquipmentType[] = [
@@ -30,6 +32,8 @@ const EQUIPMENT_TYPES: EquipmentType[] = [
   'Bodyweight',
   'Smith Machine',
   'Kettlebell',
+  'Bands',
+  'Other',
 ];
 
 export const ExercisesView: React.FC<ExercisesViewProps> = ({
@@ -45,6 +49,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
   // Custom exercise modal
   const [isCreatingCustom, setIsCreatingCustom] = useState(false);
+  const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [customName, setCustomName] = useState('');
   const [customCategory, setCustomCategory] = useState<MuscleGroup>('Chest');
   const [customEquipment, setCustomEquipment] = useState<EquipmentType>('Barbell');
@@ -62,24 +67,49 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
     return matchesSearch && matchesCategory && matchesEquipment;
   });
 
+  const resetCustomForm = () => {
+    setIsCreatingCustom(false);
+    setEditingExercise(null);
+    setCustomName('');
+    setCustomNotes('');
+    setCustomCategory('Chest');
+    setCustomEquipment('Barbell');
+  };
+
   const handleCreateCustom = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!customName.trim()) return;
 
-    const newEx: Exercise = {
-      id: 'custom_' + Date.now(),
+    const nextExercise: Exercise = {
+      id: editingExercise?.id || 'custom_' + Date.now(),
       name: customName.trim(),
       category: customCategory,
       equipment: customEquipment,
       notes: customNotes.trim() || undefined,
       isCustom: true,
-      defaultRestSeconds: 90,
+      defaultRestSeconds: editingExercise?.defaultRestSeconds || 90,
     };
 
-    await LocalStorageManager.saveExercise(newEx);
-    setIsCreatingCustom(false);
-    setCustomName('');
-    setCustomNotes('');
+    await LocalStorageManager.saveExercise(nextExercise);
+    resetCustomForm();
+    setSelectedDetailExercise(null);
+    onRefreshExercises();
+  };
+
+  const handleEditCustom = (exercise: Exercise) => {
+    setEditingExercise(exercise);
+    setCustomName(exercise.name);
+    setCustomCategory(exercise.category);
+    setCustomEquipment(exercise.equipment);
+    setCustomNotes(exercise.notes || '');
+    setIsCreatingCustom(true);
+  };
+
+  const handleDeleteCustom = async (exercise: Exercise) => {
+    const confirmed = window.confirm(`Delete custom exercise "${exercise.name}"? Logged history keeps the old name.`);
+    if (!confirmed) return;
+    await LocalStorageManager.deleteExercise(exercise.id);
+    setSelectedDetailExercise(null);
     onRefreshExercises();
   };
 
@@ -237,12 +267,12 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
       {/* Exercise Detail Modal */}
       {selectedDetailExercise && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4" role="dialog" aria-modal="true" aria-labelledby="exercise-detail-title">
           <div className="w-full max-w-md max-h-[80vh] flex flex-col rounded-3xl ios-glass overflow-hidden animate-in zoom-in-95">
             <div className="pt-2.5"><div className="ios-sheet-grabber" /></div>
             <div className="flex items-center justify-between px-5 pb-4 border-b border-white/[0.08]">
               <div>
-                <h3 className="text-base font-bold text-white">{selectedDetailExercise.name}</h3>
+                <h3 id="exercise-detail-title" className="text-base font-bold text-white">{selectedDetailExercise.name}</h3>
                 <div className="text-xs text-zinc-400">
                   {selectedDetailExercise.category} · {selectedDetailExercise.equipment}
                 </div>
@@ -321,7 +351,23 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
               })()}
             </div>
 
-            <div className="p-4 px-5 border-t border-zinc-800 bg-zinc-950 flex justify-end">
+            <div className="p-4 px-5 border-t border-zinc-800 bg-zinc-950 flex justify-end gap-2">
+              {selectedDetailExercise.isCustom && (
+                <>
+                  <button
+                    onClick={() => handleEditCustom(selectedDetailExercise)}
+                    className="px-4 py-2 text-xs font-bold text-emerald-300 bg-zinc-800 hover:bg-zinc-700 rounded-xl transition"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDeleteCustom(selectedDetailExercise)}
+                    className="px-4 py-2 text-xs font-bold text-rose-300 bg-zinc-800 hover:bg-zinc-700 rounded-xl transition"
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
               <button
                 onClick={() => setSelectedDetailExercise(null)}
                 className="px-5 py-2 text-xs font-bold text-white bg-zinc-800 hover:bg-zinc-700 rounded-xl transition"
@@ -335,14 +381,17 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
 
       {/* Create Custom Exercise Modal */}
       {isCreatingCustom && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4" role="dialog" aria-modal="true" aria-labelledby="custom-exercise-title">
           <div className="w-full max-w-sm rounded-3xl ios-glass p-6 animate-in zoom-in-95">
             <div className="ios-sheet-grabber" />
             <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
-              <h3 className="text-base font-bold text-white">Create Custom Exercise</h3>
+              <h3 id="custom-exercise-title" className="text-base font-bold text-white">
+                {editingExercise ? 'Edit Custom Exercise' : 'Create Custom Exercise'}
+              </h3>
               <button
-                onClick={() => setIsCreatingCustom(false)}
+                onClick={resetCustomForm}
                 className="p-1 rounded-lg text-zinc-400 hover:text-white"
+                aria-label="Close custom exercise form"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -414,7 +463,7 @@ export const ExercisesView: React.FC<ExercisesViewProps> = ({
               <div className="pt-4 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setIsCreatingCustom(false)}
+                  onClick={resetCustomForm}
                   className="px-4 py-2 text-xs font-medium text-zinc-400 hover:text-white"
                 >
                   Cancel

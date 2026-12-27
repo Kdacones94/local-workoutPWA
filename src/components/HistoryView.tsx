@@ -23,6 +23,7 @@ import {
   Check,
   AlertCircle,
 } from 'lucide-react';
+import { localDateStamp } from '../lib/localDate';
 import { Workout, WorkoutSet, SetType } from '../types';
 import {
   calculateWorkoutVolume,
@@ -81,7 +82,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   const handleGoToday = () => {
     const today = new Date();
     setViewMonth(new Date(today.getFullYear(), today.getMonth(), 1));
-    const todayStr = today.toISOString().slice(0, 10);
+    const todayStr = localDateStamp(today);
     setSelectedCalendarDate(todayStr);
   };
 
@@ -102,7 +103,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       workouts: Workout[];
     }[] = [];
 
-    const todayStr = new Date().toISOString().slice(0, 10);
+    const todayStr = localDateStamp();
 
     // Previous month filler days
     for (let i = firstDayOfWeek - 1; i >= 0; i--) {
@@ -597,6 +598,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <button
                   type="button"
                   onClick={async () => {
+                    const confirmed = window.confirm(
+                      'Load sample workouts? This adds demo history on top of anything already logged.'
+                    );
+                    if (!confirmed) return;
                     await LocalStorageManager.loadDemoData();
                     onRefreshWorkouts();
                   }}

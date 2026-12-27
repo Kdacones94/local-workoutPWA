@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { BodyWeightEntry } from '../types';
 import { LocalStorageManager, subscribeToStorage } from '../lib/storage';
+import { localDateStamp } from '../lib/localDate';
 
 interface BodyWeightTrackerProps {
   unit: 'lbs' | 'kg';
@@ -37,7 +38,7 @@ export const BodyWeightTracker: React.FC<BodyWeightTrackerProps> = ({ unit }) =>
 
   // Form State for Logging Weigh-in
   const [formDate, setFormDate] = useState<string>(
-    new Date().toISOString().slice(0, 10)
+    localDateStamp()
   );
   const [formWeight, setFormWeight] = useState<string>('');
   const [formNotes, setFormNotes] = useState<string>('');
@@ -138,7 +139,7 @@ export const BodyWeightTracker: React.FC<BodyWeightTrackerProps> = ({ unit }) =>
 
   // Set default initial weight in form based on latest entry
   const handleOpenLogModal = (overrideDate?: string) => {
-    const todayStr = overrideDate || new Date().toISOString().slice(0, 10);
+    const todayStr = overrideDate || localDateStamp();
     setFormDate(todayStr);
 
     const existing = normalizedEntries.find((e) => e.date === todayStr);

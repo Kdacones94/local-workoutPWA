@@ -1,11 +1,12 @@
 {
   "name": "irongrindr",
   "private": true,
+  "license": "MIT",
   "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "build": "vite build && python3 ./scripts/write-manifests.py",
     "build:verify": "bash ./scripts/build.sh",
     "preview": "vite preview --port=3000 --host=0.0.0.0",
     "start": "vite preview --port=3000 --host=0.0.0.0",
@@ -24,6 +25,8 @@
     "test:commit": "bash ./scripts/verify-commit.sh"
   },
   "dependencies": {
+    "@fontsource/jetbrains-mono": "^6.0.0",
+    "@fontsource/plus-jakarta-sans": "^6.0.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/jszip": "^3.4.0",
     "@types/sql.js": "^1.16.1",
@@ -43,11 +46,16 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
-    "esbuild": "^0.27.0",
+    "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
     "vite-plugin-pwa": "^1.1.0"
+  },
+  "overrides": {
+    "esbuild": "^0.28.2",
+    "glob": "^15.0.16",
+    "minimatch": "^11.0.8"
   }
 }

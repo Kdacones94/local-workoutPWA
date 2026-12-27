@@ -179,6 +179,13 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
   const handleImportSqliteFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const confirmed = window.confirm(
+      'Importing this .sqlite file will replace all workouts, exercises, routines, weigh-ins, and notes currently stored in IronGrindr. Continue?'
+    );
+    if (!confirmed) {
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = async (evt) => {
       try {
@@ -203,6 +210,10 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
   };
 
   const handleLoadDemoData = async () => {
+    const confirmed = window.confirm(
+      'Load demo workouts, weigh-ins, and notes? This adds sample history on top of anything already logged.'
+    );
+    if (!confirmed) return;
     await LocalStorageManager.loadDemoData();
     onRefreshData();
     await refreshDbDiagnostics();
@@ -236,7 +247,7 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
         type: 'application/json',
       });
       const dateStamp = new Date().toISOString().slice(0, 10);
-      triggerFileDownload(blob, `StrongLocalDB_Backup_${dateStamp}.json`);
+      triggerFileDownload(blob, `IronGrindr_Backup_${dateStamp}.json`);
       setVaultStatus({
         success: true,
         message: `Exported verified JSON snapshot (${snapshot.data.workouts.length} workouts, SHA-256 signed).`,
@@ -247,10 +258,10 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
   };
 
   const handleExportEncryptedVault = async () => {
-    if (!vaultPassphrase || vaultPassphrase.length < 4) {
+    if (!vaultPassphrase || vaultPassphrase.length < 8) {
       setVaultStatus({
         success: false,
-        message: 'Enter a passphrase (4+ characters) to lock your AES-256-GCM encrypted vault.',
+        message: 'Enter a passphrase (8+ characters) to lock your AES-256-GCM encrypted vault.',
       });
       return;
     }
@@ -260,7 +271,7 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
         type: 'application/json',
       });
       const dateStamp = new Date().toISOString().slice(0, 10);
-      triggerFileDownload(blob, `StrongLocal_Encrypted_${dateStamp}.strongvault.json`);
+      triggerFileDownload(blob, `IronGrindr_Encrypted_${dateStamp}.strongvault.json`);
       setVaultStatus({
         success: true,
         message: 'AES-256-GCM encrypted backup vault downloaded.',
@@ -285,6 +296,10 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
             });
             return;
           }
+          const confirmed = window.confirm(
+            'Restore this encrypted vault? Imported records will be merged into the workouts already on this device.'
+          );
+          if (!confirmed) return;
           const res = await LocalStorageManager.importEncryptedVault(
             parsed as EncryptedVaultEnvelope,
             vaultPassphrase,
@@ -297,6 +312,10 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
             message: `Decrypted and restored ${res.workoutsImported} workouts, ${res.exercisesImported} exercises, and ${res.routinesImported} routines.`,
           });
         } else if (parsed?.schema === 'strong-local-db-v2') {
+          const confirmed = window.confirm(
+            'Restore this JSON backup? Imported records will be merged into the workouts already on this device.'
+          );
+          if (!confirmed) return;
           const res = await LocalStorageManager.importDatabaseSnapshot(
             parsed as DatabaseSnapshot,
             'merge'
@@ -310,7 +329,7 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
         } else {
           setVaultStatus({
             success: false,
-            message: 'Unrecognized backup file. Expected StrongLocalDB JSON snapshot or .strongvault.json.',
+            message: 'Unrecognized backup file. Expected an IronGrindr JSON snapshot or .strongvault.json.',
           });
         }
       } catch (err: any) {
@@ -490,11 +509,27 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
         return;
       }
 
-      // Save imported workouts to storage
-      await LocalStorageManager.saveWorkouts(res.workouts);
+      const importedExercises = Array.from(
+        new Map(
+          res.workouts.flatMap((workout) =>
+            workout.exercises.map((exercise) => [
+              exercise.exerciseName.trim().toLowerCase(),
+              {
+                id: exercise.exerciseId,
+                name: exercise.exerciseName,
+                category: exercise.category,
+                equipment: 'Other' as const,
+                isCustom: true,
+              },
+            ])
+          )
+        ).values()
+      );
+      const workoutResult = await LocalStorageManager.importWorkoutsSkippingDuplicates(res.workouts);
+      const exercisesAdded = await LocalStorageManager.mergeImportedExercises(importedExercises);
       setImportStatus({
         success: true,
-        message: `Successfully imported ${res.stats.workoutCount} workouts (${res.stats.setCount} sets, ${res.stats.exerciseCount} exercises)!`,
+        message: `Imported ${workoutResult.imported} new workouts (${workoutResult.skipped} already present, ${exercisesAdded} exercises added).`,
         details: res.stats.startDate
           ? `Date range: ${new Date(res.stats.startDate).toLocaleDateString()} - ${new Date(
               res.stats.endDate || ''
@@ -1019,7 +1054,14 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
               {(['lbs', 'kg'] as const).map((u) => (
                 <button
                   key={u}
-                  onClick={() => onUpdatePreferences({ weightUnit: u })}
+                  onClick={() => {
+                    if (u === preferences.weightUnit) return;
+                    const confirmed = window.confirm(
+                      `Switch display units to ${u}? Logged weights stay as the numbers you entered. A 225 lb lift will show as 225 ${u} until a later conversion update.`
+                    );
+                    if (!confirmed) return;
+                    onUpdatePreferences({ weightUnit: u });
+                  }}
                   className={`px-3 py-1 rounded-lg text-xs font-bold uppercase transition ${
                     preferences.weightUnit === u
                       ? 'bg-emerald-600 text-white'
@@ -1061,6 +1103,29 @@ export const SettingsAndDataView: React.FC<SettingsAndDataViewProps> = ({
               checked={preferences.soundEnabled}
               onChange={(e) => onUpdatePreferences({ soundEnabled: e.target.checked })}
               className="w-4 h-4 rounded accent-emerald-500 text-emerald-600 bg-zinc-950 border-zinc-800 focus:ring-emerald-500"
+              aria-label="Sound Effects and Chimes"
+            />
+          </div>
+
+          <div className="flex items-center justify-between pt-3 text-xs">
+            <span className="font-semibold text-zinc-200">Vibration</span>
+            <input
+              type="checkbox"
+              checked={preferences.vibrateEnabled}
+              onChange={(e) => onUpdatePreferences({ vibrateEnabled: e.target.checked })}
+              className="w-4 h-4 rounded accent-emerald-500 text-emerald-600 bg-zinc-950 border-zinc-800 focus:ring-emerald-500"
+              aria-label="Vibration"
+            />
+          </div>
+
+          <div className="flex items-center justify-between pt-3 text-xs">
+            <span className="font-semibold text-zinc-200">Keep Screen Awake During Workouts</span>
+            <input
+              type="checkbox"
+              checked={preferences.keepScreenAwake}
+              onChange={(e) => onUpdatePreferences({ keepScreenAwake: e.target.checked })}
+              className="w-4 h-4 rounded accent-emerald-500 text-emerald-600 bg-zinc-950 border-zinc-800 focus:ring-emerald-500"
+              aria-label="Keep Screen Awake During Workouts"
             />
           </div>
 

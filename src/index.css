@@ -18,8 +18,8 @@
 
   html,
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
-      'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+      'SF Pro Text', system-ui, 'Segoe UI', Roboto, sans-serif;
     background-color: #030604;
     color: #f4f7f5;
     overscroll-behavior-y: contain;

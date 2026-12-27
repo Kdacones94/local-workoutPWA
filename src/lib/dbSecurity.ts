@@ -83,8 +83,8 @@ async function deriveKey(password: string, salt: Uint8Array, iterations: number)
  * Encrypts a database snapshot into a password-protected AES-256-GCM vault envelope.
  */
 export async function encryptVault(payload: unknown, password: string): Promise<EncryptedVaultEnvelope> {
-  if (!password || password.length < 4) {
-    throw new Error('Passphrase must be at least 4 characters.');
+  if (!password || password.length < 8) {
+    throw new Error('Passphrase must be at least 8 characters.');
   }
   if (typeof window === 'undefined' || !window.crypto?.subtle) {
     throw new Error('Web Crypto API requires HTTPS or localhost.');
@@ -92,7 +92,7 @@ export async function encryptVault(payload: unknown, password: string): Promise<
 
   const plaintext = JSON.stringify(payload);
   const checksum = await computeSHA256(plaintext);
-  const iterations = 100_000;
+  const iterations = 150_000;
   const salt = window.crypto.getRandomValues(new Uint8Array(16));
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(password, salt, iterations);

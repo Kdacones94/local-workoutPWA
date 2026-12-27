@@ -118,8 +118,8 @@ On Chromium-based desktop browsers supporting the **File System Access API** (`w
 
 Alongside the JSON/CSV pipeline archive, the **Database** tab also offers:
 - **`IronGrindr_<YYYY-MM-DD>.sqlite`**: Full relational SQLite 3 binary dump exported directly from `sql.js` WASM. Open it in **DB Browser for SQLite**, **Datasette**, **DuckDB**, or Python `sqlite3`.
-- **`StrongLocalDB_Backup_<YYYY-MM-DD>.json`**: Full app state snapshot signed with a deterministic **SHA-256** integrity checksum.
-- **`StrongLocal_Encrypted_<YYYY-MM-DD>.strongvault.json`**: Client-side **PBKDF2-SHA256 + AES-256-GCM** encrypted backup locked with your passphrase before touching disk.
+- **`IronGrindr_Backup_<YYYY-MM-DD>.json`**: Full app state snapshot signed with a deterministic **SHA-256** integrity checksum.
+- **`IronGrindr_Encrypted_<YYYY-MM-DD>.strongvault.json`**: Client-side **PBKDF2-SHA256 + AES-256-GCM** encrypted backup locked with your passphrase before touching disk.
 
 ---
 
@@ -151,5 +151,5 @@ print(df_sets.groupby("category")["volume"].sum())
 
 ### Optional Companion FastAPI Sync
 If `VITE_ENABLE_COMPANION_SYNC=true` and a FastAPI server is configured:
-- Active workouts debounce to `PUT /api/state/active` (including `superset_id`, `superset_rest_seconds`, and `rpe`).
+- Active workouts send to `PUT /api/state/active` on each change (including `superset_id`, `superset_rest_seconds`, and `rpe`). Companion sync stays off until that later server is locked down.
 - Finished sessions commit to `POST /api/state/complete` into SQLite WAL storage (`DATABASE_FILE=/data/irongrindr.db`).

@@ -1,0 +1,35 @@
+name: build
+description: Build the verified IronGrindr PWA, capture screenshots, and upload one artifact.
+runs:
+  using: composite
+  steps:
+    - name: Install dependencies
+      shell: bash
+      run: npm ci
+    - name: Run commit verification and production build
+      shell: bash
+      run: npm run test:commit
+    - name: Write manifests and SBOM
+      shell: bash
+      run: bash ./scripts/verify-assets.sh
+    - name: Capture screenshots
+      shell: bash
+      run: |
+        npm start >/tmp/irongrindr-preview.log 2>&1 &
+        echo $! >/tmp/irongrindr-preview.pid
+        for i in $(seq 1 30); do
+          if curl -fsS http://127.0.0.1:3000 >/dev/null; then
+            break
+          fi
+          sleep 1
+        done
+        bash ./scripts/capture-screenshots.sh release/screenshots http://127.0.0.1:3000
+        kill "$(cat /tmp/irongrindr-preview.pid)" || true
+    - name: Upload verified artifact
+      uses: actions/upload-artifact@v6
+      with:
+        name: irongrindr-build
+        path: |
+          dist/
+          release/
+        retention-days: 14

@@ -84,7 +84,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const [excludeWarmupFromVolume, setExcludeWarmupFromVolume] = useState<boolean>(true);
 
   // 1RM Calculator State
-  const [calcWeight, setCalcWeight] = useState<number>(225);
+  const [calcWeight, setCalcWeight] = useState<number>(unit === 'kg' ? 100 : 225);
   const [calcReps, setCalcReps] = useState<number>(5);
   const [selectedFormula, setSelectedFormula] = useState<'epley' | 'brzycki' | 'average'>('average');
 

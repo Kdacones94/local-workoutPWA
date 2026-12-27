@@ -31,7 +31,7 @@
 - **Embedded Standalone SQLite 3 WASM + IndexedDB v2**: Automatically mirrors all sessions into a real SQLite 3 database stored locally via OPFS & IndexedDB. Inspect live SQL tables right in the UI or download `IronGrindr_YYYY-MM-DD.sqlite`.
 - **Superset Blocks & Dedicated Rest Intervals**: Group 2+ exercises into color-coded blocks (`Superset A`, `B`, `C`) with independent countdown durations and trigger rules (*End of Round* or *Every Set*).
 - **Customizable Data Explorer & The Gainz Cliff**: Track your estimated 1RM curve against its horizontal strength asymptote (`M∞`), inspect **The Gainz Cliff** (the week where your gains begin to plateau fastest at 75% velocity decay), compare low-rep heavy `4×5 @ ~85%` tonnage efficiency, and spin up 6–8 week Push/Pull variation routines in one tap.
-- **In-App `?` Help, Math & Terms Guide**: Tap the **`?`** icon in the top navigation bar or inside **Measure** charts anytime to read plain-English explanations of **The Gainz Cliff**, `Epley` vs. `Brzycki` formulas, RPE/RIR scales, supersets, and SQLite exports.
+- **In-App `?` Help, Math & Terms Guide**: Tap the **`?`** icon in the top navigation bar or inside **Analytics** charts anytime to read plain-English explanations of **The Gainz Cliff**, `Epley` vs. `Brzycki` formulas, RPE/RIR scales, supersets, and SQLite exports.
 - **Automated Data Pipeline & Encrypted Vaults**: Export 1-click `.zip` archives (`_Workouts.csv`, `_Schema.json`, `_Summary.json`, `PIPELINE_README.md`), sync directly to a local folder via File System Access API, or lock backups with AES-256-GCM passphrases (`.strongvault.json`).
 - **Strong CSV Interoperability**: Lossless import and export with standard `Strong.csv` files.
 - **Zero Synthetic Placeholder Logs**: Starts cleanly out of the box with opt-in demo loading when testing analytics.
@@ -51,7 +51,7 @@ IronGrindr is a local-first Progressive Web App. You do **not** need Docker, Fas
 # 1. Install dependencies
 npm install
 
-# 2. Build the installable PWA into dist/
+# 2. Build the installable PWA into dist/ (writes manifest.webmanifest and manifest.json)
 npm run build
 
 # 3. Serve the built files once, then install the app

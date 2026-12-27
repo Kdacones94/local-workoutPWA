@@ -24,11 +24,14 @@ COPY index.html tsconfig.json vite.config.ts ./
 COPY public ./public
 COPY src ./src
 COPY conf ./conf
+COPY scripts ./scripts
 
-RUN npm run lint && npm run build \
+RUN apk add --no-cache python3 \
+    && npm run lint && npm run build \
     && test -f dist/sql-wasm.wasm \
     && test -f dist/sql-wasm-browser.wasm \
-    && test -f dist/sw.js
+    && test -f dist/sw.js \
+    && test -f dist/manifest.json
 
 FROM nginx:1.27-alpine
 

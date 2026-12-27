@@ -29,6 +29,8 @@ npm start
 
 Open `http://localhost:3000`, install the app, then use it offline. No companion API is required.
 
+`npm run build` writes both `dist/manifest.webmanifest` and `dist/manifest.json`. Local nginx on port 8080 is HTTP and is meant for this computer. Opening that site from a phone on the LAN needs HTTPS later, because install, the service worker, and encrypted backups require a secure context.
+
 ### Optional local nginx
 
 ```bash

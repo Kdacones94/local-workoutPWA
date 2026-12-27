@@ -652,8 +652,10 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     BackendSyncService.syncDraftState(updated, unit);
 
     if (nextCompleted) {
-      soundManager.playSetCheck();
       const prefs = LocalStorageManager.getPreferences();
+      if (prefs.soundEnabled) {
+        soundManager.playSetCheck();
+      }
       if (prefs.timerAutostart) {
         const currentEx = updatedExercises[exerciseIndex];
         if (currentEx.supersetId) {
@@ -2478,7 +2480,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
             </div>
             <h3 className="text-lg font-bold text-white">Discard Workout?</h3>
             <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
-              Are you sure you want to discard this workout? Current sets will be discarded locally and on the server.
+              Are you sure you want to discard this workout? Current sets will be discarded from this device.
             </p>
             <div className="mt-5 flex items-center justify-end gap-3">
               <button

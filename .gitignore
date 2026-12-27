@@ -1,6 +1,6 @@
 # Dependencies and build output
 node_modules/
-build/
+/build/
 dist/
 dev-dist/
 coverage/

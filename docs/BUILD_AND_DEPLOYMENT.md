@@ -24,7 +24,7 @@ The primary deployment is the installable PWA in `dist/`. After the first load, 
 Behind the scenes, `scripts/build.sh` runs:
 1. `npm run lint` (`tsc --noEmit`)
 2. `rm -rf dist`
-3. `npm run build` (`vite build`)
+3. `npm run build` (`vite build`, then `scripts/write-manifests.py` so `dist/manifest.json` is always written)
 4. Artifact checks confirming all critical files exist:
    - `dist/index.html`
    - `dist/sw.js` (Workbox service worker)
@@ -73,6 +73,8 @@ location ~* \.wasm$ {
 }
 ```
 
+Repeat the security headers, including the Content Security Policy, inside every `location` that sets `Cache-Control`. nginx drops parent `add_header` lines in those blocks.
+
 Also disable caching on `/sw.js` and `/registerSW.js` so PWA updates take effect immediately:
 
 ```nginx
@@ -101,7 +103,7 @@ One-time machine setup lives in `scripts/setup-nginx.sh`. That step adds `includ
 
 ### Target 1: Standalone PWA Container (`docker/Dockerfile`)
 Uses a two-stage multi-arch friendly build:
-- **Stage 1 (`node:20-alpine`)**: Installs dependencies, passes environment build-args (`VITE_APP_ENV`, `VITE_API_BASE_URL`, `VITE_ENABLE_COMPANION_SYNC`, `VITE_DEFAULT_UNIT`), runs `npm run lint && npm run build`, and asserts both `.wasm` files exist in `/app/dist`.
+- **Stage 1 (`node:20-alpine`)**: Installs dependencies and Python, copies `scripts/`, passes environment build-args (`VITE_APP_ENV`, `VITE_API_BASE_URL`, `VITE_ENABLE_COMPANION_SYNC`, `VITE_DEFAULT_UNIT`), runs `npm run lint && npm run build`, and asserts both `.wasm` files plus `dist/manifest.json` exist in `/app/dist`.
 - **Stage 2 (`nginx:1.27-alpine`)**: Serves `/usr/share/nginx/html` with `conf/nginx.conf` on port `80` and configures container healthchecks (`wget http://localhost/`).
 
 ```bash

@@ -477,6 +477,7 @@ class SQLiteLocalEngineImpl {
       await this.persistBinary();
     } catch (err) {
       console.warn('SQLite syncFullState skipped or failed:', err);
+      throw err;
     }
   }
 
@@ -487,14 +488,18 @@ class SQLiteLocalEngineImpl {
     if (trimmed.includes(';')) {
       throw new Error('Multiple SQL statements are not allowed in the read-only inspector.');
     }
-    const upper = trimmed.toUpperCase();
-    if (
-      !upper.startsWith('SELECT') &&
-      !upper.startsWith('PRAGMA') &&
-      !upper.startsWith('EXPLAIN') &&
-      !upper.startsWith('WITH')
-    ) {
-      throw new Error('Only read-only SELECT, PRAGMA, WITH, or EXPLAIN queries are permitted in the inspector.');
+    const upper = trimmed.toUpperCase().replace(/\s+/g, ' ');
+    const allowed =
+      upper.startsWith('SELECT ') ||
+      upper === 'SELECT' ||
+      upper.startsWith('EXPLAIN ') ||
+      upper.startsWith('WITH ') ||
+      /^PRAGMA (TABLE_INFO|INDEX_LIST|INDEX_INFO|FOREIGN_KEY_LIST|DATABASE_LIST|COMPILE_OPTIONS)\b/.test(upper);
+    if (!allowed) {
+      throw new Error('Only read-only SELECT, WITH, EXPLAIN, or read-only PRAGMA queries are permitted in the inspector.');
+    }
+    if (/\b(INSERT|UPDATE|DELETE|DROP|ALTER|REPLACE|ATTACH|DETACH|VACUUM|REINDEX|CREATE)\b/.test(upper)) {
+      throw new Error('Only read-only SELECT, WITH, EXPLAIN, or read-only PRAGMA queries are permitted in the inspector.');
     }
 
     const stmt = db.prepare(trimmed);

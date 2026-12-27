@@ -6,7 +6,6 @@ import {
   TrendingUp,
   Settings,
   HardDrive,
-  Download,
   StickyNote,
   RefreshCw,
   HelpCircle,
@@ -76,6 +75,10 @@ export default function App() {
   });
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [storageError, setStorageError] = useState<string | null>(null);
+  const [isOffline, setIsOffline] = useState(
+    typeof navigator !== 'undefined' ? !navigator.onLine : false
+  );
   const { needRefresh, applyUpdate, dismissBanner } = usePWAInstall();
 
   // Load and refresh state from LocalStorageManager
@@ -91,15 +94,19 @@ export default function App() {
     setQuickNotesCount(LocalStorageManager.getQuickNotesSync().length);
 
     const active = LocalStorageManager.getActiveWorkout();
-    if (active) {
-      setActiveWorkout(active);
-    }
+    setActiveWorkout(active);
   }, []);
 
   useEffect(() => {
-    LocalStorageManager.init().then(() => {
-      refreshAllData();
-    });
+    LocalStorageManager.init()
+      .then(() => {
+        setStorageError(null);
+        return refreshAllData();
+      })
+      .catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : 'The local workout database could not be opened.';
+        setStorageError(message);
+      });
 
     const unsubscribe = subscribeToStorage(() => {
       refreshAllData();
@@ -113,6 +120,11 @@ export default function App() {
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
+
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
 
     // Handle OS / Home Screen PWA Shortcut launch params
     if (typeof window !== 'undefined' && window.location.search) {
@@ -151,8 +163,34 @@ export default function App() {
     return () => {
       unsubscribe();
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   }, [refreshAllData]);
+
+  useEffect(() => {
+    if (!activeWorkout || !preferences.keepScreenAwake) return;
+    let wakeLock: { release: () => Promise<void> } | null = null;
+    const requestLock = async () => {
+      try {
+        const nav = navigator as Navigator & {
+          wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+        };
+        wakeLock = (await nav.wakeLock?.request('screen')) || null;
+      } catch {
+        wakeLock = null;
+      }
+    };
+    void requestLock();
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') void requestLock();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibility);
+      void wakeLock?.release();
+    };
+  }, [activeWorkout, preferences.keepScreenAwake]);
 
   // Start Empty Workout
   const handleStartEmptyWorkout = () => {
@@ -307,6 +345,17 @@ export default function App() {
     <div className="min-h-[100dvh] bg-[#030604] text-zinc-100 flex flex-col font-sans selection:bg-emerald-600 selection:text-white relative">
       {/* Subtle Dark Forest Obsidian top atmospheric glow */}
       <div className="pointer-events-none fixed inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_80%_60%_at_50%_-15%,rgba(16,185,129,0.18),rgba(5,150,105,0.07)_50%,transparent_100%)] z-0" />
+      {storageError && (
+        <div className="sticky top-0 z-50 flex items-center justify-between gap-3 bg-rose-800/95 text-white text-xs font-semibold py-2 px-4" role="alert">
+          <span>Workout data could not be loaded: {storageError}</span>
+        </div>
+      )}
+      {isOffline && (
+        <div className="sticky top-0 z-50 flex items-center justify-between gap-3 bg-amber-800/95 text-white text-xs font-semibold py-2 px-4" role="status">
+          <span>You are offline. Workouts still save on this device.</span>
+        </div>
+      )}
+
       {/* PWA Update Available Banner */}
       {needRefresh && (
         <div className="sticky top-0 z-50 flex items-center justify-between gap-3 bg-emerald-700/95 text-white text-xs font-semibold py-2 px-4 backdrop-blur-md">
@@ -396,6 +445,10 @@ export default function App() {
           <button
             onClick={() => {
               const nextUnit = preferences.weightUnit === 'lbs' ? 'kg' : 'lbs';
+              const confirmed = window.confirm(
+                `Switch display units to ${nextUnit}? Logged weights stay as the numbers you entered. A 225 lb lift will show as 225 ${nextUnit} until a later conversion update.`
+              );
+              if (!confirmed) return;
               LocalStorageManager.savePreferences({ weightUnit: nextUnit });
               setPreferences({ ...preferences, weightUnit: nextUnit });
             }}
@@ -575,10 +628,11 @@ export default function App() {
 
       {/* FLOATING iOS LIQUID GLASS BOTTOM DOCK */}
       <div className="fixed bottom-0 left-0 right-0 z-40 pointer-events-none px-3 pb-safe pt-2">
-        <nav className="pointer-events-auto max-w-md mx-auto rounded-[28px] ios-dock px-2 py-1.5 grid grid-cols-5 items-center">
+        <nav aria-label="Primary" className="pointer-events-auto max-w-md mx-auto rounded-[28px] ios-dock px-2 py-1.5 grid grid-cols-5 items-center">
           {/* TAB 1: WORKOUT */}
           <button
             onClick={() => setActiveTab('workout')}
+            aria-current={activeTab === 'workout' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center rounded-2xl py-1 transition-all relative active:scale-95 ${
               activeTab === 'workout'
                 ? 'bg-emerald-500/15 text-[#34D399] font-semibold shadow-[inset_0_1px_0_rgba(167,243,208,0.14)]'
@@ -597,6 +651,7 @@ export default function App() {
           {/* TAB 2: HISTORY */}
           <button
             onClick={() => setActiveTab('history')}
+            aria-current={activeTab === 'history' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-95 ${
               activeTab === 'history'
                 ? 'bg-emerald-500/15 text-[#34D399] font-semibold shadow-[inset_0_1px_0_rgba(167,243,208,0.14)]'
@@ -610,6 +665,7 @@ export default function App() {
           {/* TAB 3: EXERCISES */}
           <button
             onClick={() => setActiveTab('exercises')}
+            aria-current={activeTab === 'exercises' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-95 ${
               activeTab === 'exercises'
                 ? 'bg-emerald-500/15 text-[#34D399] font-semibold shadow-[inset_0_1px_0_rgba(167,243,208,0.14)]'
@@ -623,6 +679,7 @@ export default function App() {
           {/* TAB 4: ANALYTICS */}
           <button
             onClick={() => setActiveTab('analytics')}
+            aria-current={activeTab === 'analytics' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-95 ${
               activeTab === 'analytics'
                 ? 'bg-emerald-500/15 text-[#34D399] font-semibold shadow-[inset_0_1px_0_rgba(167,243,208,0.14)]'
@@ -630,12 +687,13 @@ export default function App() {
             }`}
           >
             <TrendingUp className={`w-5 h-5 ${activeTab === 'analytics' ? 'stroke-[2.4]' : ''}`} />
-            <span className="text-[10px] tracking-tight mt-0.5">Measure</span>
+            <span className="text-[10px] tracking-tight mt-0.5">Analytics</span>
           </button>
 
           {/* TAB 5: SETTINGS & SQLITE */}
           <button
             onClick={() => setActiveTab('settings')}
+            aria-current={activeTab === 'settings' ? 'page' : undefined}
             className={`min-h-[48px] flex flex-col items-center justify-center rounded-2xl py-1 transition-all active:scale-95 ${
               activeTab === 'settings'
                 ? 'bg-emerald-500/15 text-[#34D399] font-semibold shadow-[inset_0_1px_0_rgba(167,243,208,0.14)]'

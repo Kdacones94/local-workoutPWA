@@ -85,7 +85,7 @@ Storage locations are configured in [`conf/paths.env`](../conf/paths.env). `npm 
 | nginx sites-enabled | derived from site name | `/etc/nginx/sites-enabled/irongrindr` |
 | Canonical icon | `IRONGRINDR_ICON_SOURCE` | `application/IronGrindr.png` |
 | Companion SQLite | `DATABASE_FILE` | `irongrindr.db` locally, `/data/irongrindr.db` in Compose |
-| Browser workout DB | `IRONGRINDR_BROWSER_IDB_NAME` | IndexedDB `StrongLocalDB` |
+| Browser workout DB | `IRONGRINDR_BROWSER_IDB_NAME` | Label only. The app still uses IndexedDB `StrongLocalDB`; changing this value does not move existing phone or browser data |
 | Browser SQLite WASM | `IRONGRINDR_BROWSER_SQLITE_FILE` | `irongrindr_main.sqlite` in OPFS / IndexedDB |
 
 ---
@@ -107,7 +107,7 @@ Storage locations are configured in [`conf/paths.env`](../conf/paths.env). `npm 
 | `SettingsAndDataView.tsx` | **SQLite 3 WASM** table diagnostics, `.sqlite` import/export, live read-only **SQL Inspector**, Strong CSV import/export, Automated Data Pipeline folder/zip sync, Gym Plate & target weight configurator, SHA-256 integrity verification, AES-256-GCM vault lock/restore, FastAPI companion test, demo seed / clean wipe, and environment info card. |
 | `QuickNotesDrawer.tsx` | Slide-over training notes & pinned cues drawer accessible anywhere from the top bar. |
 | `QuickPlateCalculatorBar.tsx` / `PlateCalculatorModal.tsx` | Interactive barbell sleeve visualizer using the user's exact configured bar & plate denominations. |
-| `RestTimerModal.tsx` | Floating iOS Liquid Glass countdown overlay with sound chimes and quick `+15s / -15s` adjustments. |
+| `RestTimerModal.tsx` | Floating iOS Liquid Glass countdown overlay with sound chimes and quick `−15s / +30s / +1m` adjustments. |
 | `WorkoutSummaryModal.tsx` | End-of-session celebration summary (duration, working volume, avg RPE, best sets, auto-pipeline sync, and "Save as Routine"). |
 | `AddExerciseModal.tsx` | Multi-select movement picker with muscle/equipment chips and custom movement creator. |
 | `PWAInstallButton.tsx` | Cross-platform install prompt for Chromium/Android and guided Share/Dock modal for iOS Safari / macOS Safari. |

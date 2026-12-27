@@ -237,7 +237,7 @@ export class BackendSyncService {
     if (!base) {
       this.companionAvailable = false;
       return {
-        connected: true,
+        connected: false,
         message: 'Local-first SQLite WASM database active. Enter a companion URL only if you run the optional FastAPI server.',
       };
     }

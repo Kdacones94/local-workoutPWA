@@ -10,7 +10,7 @@
 ### A. Live Workout, Supersets & Dedicated Rest Timers
 ![Live Workout and Superset Timers](./images/workout_superset.jpg)
 
-1. **Start a Session**: Open the **Workout** tab and either tap **+ Empty Workout** or start any saved Routine card.
+1. **Start a Session**: Open the **Workout** tab and either tap **Start Empty Workout** or start any saved Routine card.
 2. **Create a Superset Block**:
    - Tap **Create Superset** at the bottom of your workout (or open the exercise `...` menu) to link **2 or more exercises** into `Superset A`, `Superset B`, etc.
    - Each linked block gets an emerald/teal accent bar and its own **Superset Rest Timer** header (`e.g. 90s`).
@@ -26,7 +26,7 @@
 ### B. Customizable Data Explorer & "The Gainz Cliff"
 ![1RM Asymptote Explorer and The Gainz Cliff](./images/asymptote_explorer.jpg)
 
-1. Navigate to **Measure (Analytics)** and expand **Customizable Strength Explorer & Asymptote**.
+1. Navigate to **Analytics** and expand **Customizable Strength Explorer & Asymptote**.
 2. **Pick Any Lift & Set Controls**:
    - Select any tracked exercise, customize your **Goal 1RM**, adjust **Time Horizon** (`12–36 weeks`), **Sessions / Week** (`2×–4×`), **Split Focus** (`Push / Pull` or `Upper / Lower`), and **Training Style** (`Low-Rep Heavy 4×5 @ 85%` vs `Moderate 3×10 @ 70%`).
 3. **Understand the Curves & The Gainz Cliff**:
@@ -55,7 +55,7 @@ Tap the **`?` Help** button in the top navigation bar—or the inline **`?`** bu
 1. Open the **Database** tab to inspect live row counts across all 8 SQLite tables (`workouts`, `workout_exercises`, `workout_sets`, `exercises`, `routines`, `personal_records`, `body_weights`, `quick_notes`).
 2. **SQL Inspector**: Tap **SQL Inspector** to run read-only `SELECT` / `PRAGMA` / `WITH` queries live in your browser (with quick presets for *Top PRs*, *Superset Sets*, and *RPE >= 8.5*).
 3. **Download or Restore `.sqlite`**: Click **Download .sqlite** to save `IronGrindr_YYYY-MM-DD.sqlite` for DB Browser, Python, or DuckDB, or **Import .sqlite** to restore/switch databases.
-4. **AES-256-GCM Vault & Pipeline `.zip`**: Lock full backups with a passphrase (`StrongLocal_Encrypted_*.strongvault.json`) or click **Download Pipeline Package (.zip)** for CSV + normalized JSON + weekly KPI summaries.
+4. **AES-256-GCM Vault & Pipeline `.zip`**: Lock full backups with a passphrase of at least 8 characters (`IronGrindr_Encrypted_*.strongvault.json`) or click **Download Pipeline Package (.zip)** for CSV + normalized JSON + weekly KPI summaries.
 
 ---
 

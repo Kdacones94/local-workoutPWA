@@ -1,3 +1,5 @@
+import { LocalStorageManager } from './storage';
+
 class SoundManager {
   private audioCtx: AudioContext | null = null;
 
@@ -41,8 +43,8 @@ class SoundManager {
         osc.stop(now + idx * 0.12 + 0.36);
       });
 
-      // Vibration if supported on mobile
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      const prefs = LocalStorageManager.getPreferences();
+      if (prefs.vibrateEnabled && typeof navigator !== 'undefined' && navigator.vibrate) {
         navigator.vibrate([200, 100, 200]);
       }
     } catch (e) {
@@ -75,7 +77,8 @@ class SoundManager {
       osc.start(now);
       osc.stop(now + 0.1);
 
-      if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      const prefs = LocalStorageManager.getPreferences();
+      if (prefs.vibrateEnabled && typeof navigator !== 'undefined' && navigator.vibrate) {
         navigator.vibrate(30);
       }
     } catch {

@@ -115,8 +115,13 @@ describe('Commit Functional Verification Suite', () => {
     assert.equal(res.rows[0][1], 'ss_push_pull');
 
     // Guardrails reject mutating/chained SQL
-    await assert.rejects(() => SQLiteLocalEngine.executeReadQuery('DROP TABLE workouts'), /Read-only/i);
+    await assert.rejects(() => SQLiteLocalEngine.executeReadQuery('DROP TABLE workouts'), /read-only/i);
     await assert.rejects(() => SQLiteLocalEngine.executeReadQuery('SELECT 1; DELETE FROM workouts'), /Multiple SQL statements/i);
+    await assert.rejects(() => SQLiteLocalEngine.executeReadQuery('PRAGMA user_version = 1'), /read-only/i);
+    await assert.rejects(
+      () => SQLiteLocalEngine.executeReadQuery('WITH x AS (SELECT 1) DELETE FROM workouts'),
+      /read-only/i
+    );
 
     // Export binary sqlite and verify SQLite 3 magic header + roundtrip import
     const bytes = await SQLiteLocalEngine.exportSqliteBytes();
