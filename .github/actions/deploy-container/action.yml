@@ -10,4 +10,4 @@ runs:
   steps:
     - name: Build container
       shell: bash
-      run: docker build -t "${{ inputs.tag }}" .
+      run: docker build -f docker/Dockerfile -t "${{ inputs.tag }}" .

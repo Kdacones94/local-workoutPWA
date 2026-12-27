@@ -13,8 +13,14 @@
 │   └── workflows/
 │       └── ci-and-deploy.yml      # Build once, verify artifacts, compare screenshots, release or deploy
 ├── application/                   # Application identity, canonical icon, and generated icon sizes
-├── config/
-│   └── database.py                # FastAPI SQLModel SQLite engine + WAL pragmas
+├── companion/                     # Optional FastAPI companion; the PWA does not need it
+│   ├── main.py                    # Companion entry point and health check
+│   ├── config/database.py         # SQLite engine and WAL settings
+│   ├── domain/                    # Workout, set, draft, and outbox tables
+│   ├── routers/state_router.py    # HTTP routes under /api/state
+│   └── services/                  # Draft, finished-workout, and export logic
+├── conf/                          # nginx templates, Vite env files, and machine storage paths
+├── docker/                        # Dockerfile, Dockerfile.api, and docker-compose.yml
 ├── docs/
 │   ├── images/                    # Feature screenshot examples used in documentation
 │   ├── BUILD_AND_DEPLOYMENT.md    # PWA, WASM, and Docker build instructions
@@ -22,26 +28,17 @@
 │   ├── GITHUB_ENVIRONMENTS.md     # GitHub Environments & variable/secret reference
 │   ├── PROJECT_STRUCTURE.md       # This architecture document
 │   └── USER_GUIDE_AND_FAQ.md      # Feature walkthroughs + FAQ
-├── env/
-│   ├── README.md                  # Storage-location variable reference
-│   ├── paths.env                  # Active file and hosting locations
-│   └── paths.example.env          # Documented default storage locations
-├── domain/
-│   ├── models.py                  # Pydantic/SQLModel workout, set, and routine schemas
-│   └── outbox_models.py           # Companion sync & outbox models
 ├── public/
 │   ├── icon.svg                   # SVG favicon wrapping the canonical IronGrindr PNG
 │   ├── pwa-*.png / apple-*.png    # PNG icons generated from application/IronGrindr.png
 │   ├── sql-wasm.wasm              # Official sql.js SQLite 3 WebAssembly runtime
 │   └── sql-wasm-browser.wasm      # Browser-bundled sql.js SQLite 3 WebAssembly copy
-├── routers/
-│   └── state_router.py            # FastAPI endpoints (/api/state/*)
 ├── scripts/
 │   ├── build.sh                   # Typecheck + Vite build + dist PWA/WASM/manifest assertion
 │   ├── deploy.sh                  # CLI helper for docker | compose
 │   ├── generate-icons.py          # Build consistent PNG/ICO icons from IRONGRINDR_ICON_SOURCE
 │   ├── generate-sbom.py           # CycloneDX SBOM for npm, Python, and sql.js WASM
-│   ├── load-paths.sh              # Load env/paths.env and derive Debian nginx paths
+│   ├── load-paths.sh              # Load conf/paths.env and derive Debian nginx paths
 │   ├── load_paths.py              # Shared Python path loader
 │   ├── publish-nginx.sh           # Copy dist/ into the project document root, then install the nginx site
 │   ├── install-nginx-site.sh      # Root helper: stage, swap, enable vhost, reload nginx
@@ -53,10 +50,6 @@
 │   ├── compare-images.py          # Side-by-side production vs candidate screenshots
 │   ├── install-git-hooks.sh       # Installs .git/hooks/pre-commit running npm run test:commit
 │   └── verify-commit.sh           # Full pre-commit gate
-├── services/
-│   ├── analytics_service.py       # Companion analytics queries
-│   ├── draft_service.py           # Active draft persistence service
-│   └── workout_service.py         # Completed session persistence service
 ├── src/
 │   ├── App.tsx                    # Top navigation, immutable IronGrindr header, dock, & modal host
 │   ├── index.css                  # Tailwind v4 theme + Obsidian & Emerald Liquid Glass utilities
@@ -74,14 +67,12 @@
 ├── tests/
 │   ├── unit/                      # Calculations, projections/Gainz Cliff, & Strong CSV tests
 │   └── functional/                # End-to-end SQLite WASM roundtrip, clean state & brand guards
-├── .env.example / .env.{development,staging,production}  # Vite client build variables
-├── main.py / requirements.txt     # Optional FastAPI companion entry point
-├── Dockerfile / Dockerfile.api / docker-compose.yml
-├── nginx.conf / nginx.compose.conf / nginx.local.conf
-└── vite.config.ts                 # Vite + Tailwind v4 + Workbox  PWA manifest & WASM denylist
+├── index.html                     # Vite app entry
+├── requirements.txt               # Python packages for the optional companion
+└── vite.config.ts / tsconfig.json # Tool configuration kept at the project root
 ```
 
-Storage locations are configured in [`env/paths.env`](../env/paths.env). `npm run show:paths` prints the resolved directories. The main file stores are:
+Storage locations are configured in [`conf/paths.env`](../conf/paths.env). `npm run show:paths` prints the resolved directories. The main file stores are:
 
 | Store | Variable | Default |
 | :--- | :--- | :--- |

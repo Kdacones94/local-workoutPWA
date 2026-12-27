@@ -9,7 +9,9 @@ release/
 # Local environment and machine paths
 .env*
 !.env.example
-env/paths.env
+conf/.env*
+!conf/.env.example
+conf/paths.env
 
 # Secrets, keys, and credentials
 *.pem

@@ -15,7 +15,15 @@ echo "[3/4] Functional verification tests (SQLite WASM, Projections, Clean State
 npm run test:functional
 
 echo "[4/4] Python backend syntax & PWA + WASM production bundle..."
-python3 -m py_compile main.py config/database.py domain/models.py domain/outbox_models.py routers/state_router.py services/workout_service.py services/draft_service.py services/analytics_service.py
+python3 -m py_compile \
+  companion/main.py \
+  companion/config/database.py \
+  companion/domain/models.py \
+  companion/domain/outbox_models.py \
+  companion/routers/state_router.py \
+  companion/services/workout_service.py \
+  companion/services/draft_service.py \
+  companion/services/analytics_service.py
 bash ./scripts/build.sh
 
 echo "✓ All pre-commit verification checks passed!"

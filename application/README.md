@@ -34,7 +34,7 @@ npm run generate:icons
 
 ## Local static hosting
 
-Storage locations come from [`env/paths.env`](../env/paths.env). Debian nginx paths are derived from `IRONGRINDR_NGINX_SITE_NAME`:
+Storage locations come from [`conf/paths.env`](../conf/paths.env). Debian nginx paths are derived from `IRONGRINDR_NGINX_SITE_NAME`:
 
 - Built files: `IRONGRINDR_DIST_DIR` (`dist/`)
 - Project document root: `IRONGRINDR_VHOST_DIR` (`vhost/html/`)

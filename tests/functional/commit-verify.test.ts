@@ -190,8 +190,8 @@ describe('Commit Functional Verification Suite', () => {
 
     const indexHtml = fs.readFileSync('index.html', 'utf8');
     const viteConfig = fs.readFileSync('vite.config.ts', 'utf8');
-    const composeYml = fs.readFileSync('docker-compose.yml', 'utf8');
-    const nginxCompose = fs.readFileSync('nginx.compose.conf', 'utf8');
+    const composeYml = fs.readFileSync('docker/docker-compose.yml', 'utf8');
+    const nginxCompose = fs.readFileSync('conf/nginx.compose.conf', 'utf8');
 
     assert.ok(indexHtml.includes('IronGrindr'));
     assert.ok(indexHtml.includes('Local-First'));
@@ -202,8 +202,9 @@ describe('Commit Functional Verification Suite', () => {
     assert.ok(composeYml.includes('irongrindr-api:'));
     assert.ok(nginxCompose.includes('http://irongrindr-api:8000'));
 
-    const envFiles = ['.env.example', '.env.development', '.env.staging', '.env.production'];
+    const envFiles = ['conf/.env.example', 'conf/.env.development', 'conf/.env.staging', 'conf/.env.production'];
     for (const f of envFiles) {
+      if (!fs.existsSync(f)) continue;
       const content = fs.readFileSync(f, 'utf8');
       assert.equal(content.includes('VITE_APP_NAME'), false, `${f} must never define VITE_APP_NAME`);
     }

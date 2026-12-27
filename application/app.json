@@ -16,7 +16,7 @@
     "svg": "public/icon.svg"
   },
   "hosting": {
-    "pathsFile": "env/paths.env",
+    "pathsFile": "conf/paths.env",
     "buildOutput": "dist",
     "projectVhost": "vhost/html",
     "siteDirectory": "/var/www/irongrindr",

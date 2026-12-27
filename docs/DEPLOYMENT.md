@@ -38,7 +38,7 @@ npm run publish:nginx
 
 `scripts/publish-nginx.sh` copies `dist/` into the project document root `vhost/html`, then `scripts/install-nginx-site.sh` writes that tree into `/var/www/irongrindr/html`. The vhost is installed in `/etc/nginx/sites-available/irongrindr` and enabled from `/etc/nginx/sites-enabled/irongrindr`. The published site is available at `http://localhost:8080`.
 
-nginx workers cannot read files under `/home/kyle`, so the machine document root is a copied tree. The source template [`nginx.local.conf`](../nginx.local.conf) is left unchanged; the installed vhost is rendered from `IRONGRINDR_NGINX_ROOT` and `IRONGRINDR_NGINX_PORT`.
+nginx workers cannot read files under `/home/kyle`, so the machine document root is a copied tree. The source template [`conf/nginx.local.conf`](../conf/nginx.local.conf) is left unchanged; the installed vhost is rendered from `IRONGRINDR_NGINX_ROOT` and `IRONGRINDR_NGINX_PORT`.
 
 ---
 
@@ -53,19 +53,19 @@ Runs the React app and standalone **SQLite 3 WASM (`sql.js`)** database inside a
 ./scripts/deploy.sh docker
 
 # Or manual Docker build & run
-docker build -t irongrindr-pwa:latest .
+docker build -f docker/Dockerfile -t irongrindr-pwa:latest .
 docker run -d --name irongrindr_pwa -p 3000:80 --restart unless-stopped irongrindr-pwa:latest
 ```
 
 ### Option B: Full-Stack Docker Compose
-Runs the Nginx PWA container (`irongrindr-pwa` on port `3000`) and the optional Python FastAPI companion (`irongrindr-api` on port `8000`) with a persistent SQLite WAL volume (`irongrindr_sqlite_data:/data`, `DATABASE_FILE=/data/irongrindr.db`). Nginx proxies `/api/*` to `irongrindr-api:8000` via `nginx.compose.conf`.
+Runs the Nginx PWA container (`irongrindr-pwa` on port `3000`) and the optional Python FastAPI companion (`irongrindr-api` on port `8000`) with a persistent SQLite WAL volume (`irongrindr_sqlite_data:/data`, `DATABASE_FILE=/data/irongrindr.db`). Nginx proxies `/api/*` to `irongrindr-api:8000` via `conf/nginx.compose.conf`.
 
 ```bash
 ./scripts/deploy.sh compose
-# (or: docker compose up -d --build)
+# (or: docker compose -f docker/docker-compose.yml up -d --build)
 ```
 
-In **Database → FastAPI & SQLite Backend Connection**, leave the URL blank (or `/api`) to use the Nginx reverse proxy, or point directly to `http://127.0.0.1:8000`.
+The companion source lives in [`companion/`](../companion/README.md). In **Database → FastAPI & SQLite Backend Connection**, leave the URL blank (or `/api`) to use the Nginx reverse proxy, or point directly to `http://127.0.0.1:8000`.
 
 ---
 

@@ -2,12 +2,12 @@
   "name": "irongrindr-vendor",
   "hosting": {
     "staticServer": "nginx",
-    "pathsFile": "env/paths.env",
+    "pathsFile": "conf/paths.env",
     "siteDirectory": "/var/www/irongrindr",
     "siteRoot": "/var/www/irongrindr/html",
     "sitesAvailable": "/etc/nginx/sites-available/irongrindr",
     "sitesEnabled": "/etc/nginx/sites-enabled/irongrindr",
-    "vhostConfig": "nginx.local.conf",
+    "vhostConfig": "conf/nginx.local.conf",
     "php": false
   },
   "frontend": {

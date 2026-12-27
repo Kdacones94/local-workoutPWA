@@ -65,7 +65,7 @@ After the first successful load, the service worker caches the app files. Later 
 
 nginx can host the built PWA as static files. This is not PHP.
 
-Storage locations are configured in [`env/paths.env`](./env/paths.env). Print the resolved paths with `npm run show:paths`.
+Storage locations are configured in [`conf/paths.env`](./conf/paths.env). Print the resolved paths with `npm run show:paths`.
 
 ```bash
 npm run build
@@ -85,13 +85,28 @@ npm run test:commit
 
 ---
 
+## Where the files live
+
+The project root keeps the README, packaging files (`package.json`, `package-lock.json`, `requirements.txt`), and tool config (`vite.config.ts`, `tsconfig.json`).
+
+| Folder | What it holds |
+| :--- | :--- |
+| `src/` | The IronGrindr app |
+| `conf/` | nginx templates, Vite environment files, and machine paths |
+| `docker/` | Optional Docker and Compose files |
+| `companion/` | Optional FastAPI companion, including `services/` |
+| `scripts/` | Build, publish, verify, and release commands |
+| `docs/` | Longer guides |
+
 ## Documentation Index
 
 - **[Build & Deployment Guide (PWA, WebAssembly & Docker)](./docs/BUILD_AND_DEPLOYMENT.md)** — Production Vite + Workbox PWA builds, `.wasm` MIME type requirements, standalone Nginx Docker container, and full-stack Compose setup.
 - **[Deployment Runbook](./docs/DEPLOYMENT.md)** — PWA-first hosting, local nginx, and optional Docker or Compose.
 - **[GitHub Environments & Variables](./docs/GITHUB_ENVIRONMENTS.md)** — Build-once Actions, verified artifacts, SBOM, immutable tagged beta releases, and environment variables.
 - **[Project Structure & Architecture](./docs/PROJECT_STRUCTURE.md)** — Complete codebase map, React component inventory, IndexedDB/SQLite WASM schemas, and FastAPI companion endpoints.
-- **[Environment and storage locations](./env/README.md)** — Path variables for `dist/`, the project document root, nginx site directory, icons, and companion SQLite files.
+- **[Configuration](./conf/README.md)** — nginx templates, Vite environment files, and path variables for `dist/`, the project document root, nginx site directory, icons, and companion SQLite files.
+- **[Docker files](./docker/README.md)** — Optional standalone PWA and Compose container builds.
+- **[Optional companion](./companion/README.md)** — FastAPI companion code, including the `services/` helpers that save drafts, finished workouts, and exports.
 - **[Data Pipeline & Orchestration](./docs/DATA_PIPELINE.md)** — Exact file anatomy produced by *Download Pipeline Package (.zip)* and *Export Now to Folder*, plus Pandas & DuckDB ingestion recipes.
 - **[Visual User Guide & FAQ](./docs/USER_GUIDE_AND_FAQ.md)** — Step-by-step feature walkthroughs with pictures and answers to common setup, PWA, SQLite, and Gainz Cliff questions.
 

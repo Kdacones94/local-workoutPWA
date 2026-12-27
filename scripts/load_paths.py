@@ -7,12 +7,12 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PATHS_FILE = Path(os.environ.get("IRONGRINDR_PATHS_FILE", ROOT / "env" / "paths.env"))
-EXAMPLE_FILE = ROOT / "env" / "paths.example.env"
+PATHS_FILE = Path(os.environ.get("IRONGRINDR_PATHS_FILE", ROOT / "conf" / "paths.env"))
+EXAMPLE_FILE = ROOT / "conf" / "paths.example.env"
 
 
 def ensure_paths_file() -> Path:
-    if not PATHS_FILE.is_file() and EXAMPLE_FILE.is_file() and PATHS_FILE == ROOT / "env" / "paths.env":
+    if not PATHS_FILE.is_file() and EXAMPLE_FILE.is_file() and PATHS_FILE == ROOT / "conf" / "paths.env":
         shutil.copyfile(EXAMPLE_FILE, PATHS_FILE)
     return PATHS_FILE
 

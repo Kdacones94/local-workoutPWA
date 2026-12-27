@@ -1,14 +1,14 @@
 services:
   irongrindr-pwa:
     build:
-      context: .
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: irongrindr_pwa
     restart: unless-stopped
     ports:
       - "3000:80"
     volumes:
-      - ./nginx.compose.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../conf/nginx.compose.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       irongrindr-api:
         condition: service_healthy
@@ -23,8 +23,8 @@ services:
 
   irongrindr-api:
     build:
-      context: .
-      dockerfile: Dockerfile.api
+      context: ..
+      dockerfile: docker/Dockerfile.api
     container_name: irongrindr_api
     restart: unless-stopped
     ports:

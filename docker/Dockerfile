@@ -1,5 +1,7 @@
 # ==========================================
 # IronGrindr PWA - static files + Nginx
+# Build from the project root:
+#   docker build -f docker/Dockerfile .
 # ==========================================
 FROM node:20-alpine AS build
 
@@ -21,6 +23,7 @@ RUN npm ci
 COPY index.html tsconfig.json vite.config.ts ./
 COPY public ./public
 COPY src ./src
+COPY conf ./conf
 
 RUN npm run lint && npm run build \
     && test -f dist/sql-wasm.wasm \
@@ -29,7 +32,7 @@ RUN npm run lint && npm run build \
 
 FROM nginx:1.27-alpine
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY conf/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 80

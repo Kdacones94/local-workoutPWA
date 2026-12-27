@@ -11,13 +11,13 @@ This directory records the third-party pieces IronGrindr depends on. It is docum
 | Tailwind CSS v4 | Styling | `src/index.css` |
 | vite-plugin-pwa / Workbox | Installable PWA and offline file cache | `vite.config.ts`, `dist/sw.js` |
 | sql.js | Embedded SQLite 3 WebAssembly | `public/sql-wasm.wasm` |
-| nginx | Optional local static host | `nginx.local.conf`, `IRONGRINDR_NGINX_ROOT` |
-| FastAPI | Optional companion API | `main.py`, `routers/`, `services/` |
+| nginx | Optional local static host | `conf/nginx.local.conf` |
+| FastAPI | Optional companion API | `companion/` |
 
 ## Hosting vendor notes
 
 - Local nginx serves the built PWA as static files.
-- Debian paths are derived from `IRONGRINDR_NGINX_SITE_NAME` in [`env/paths.env`](../env/paths.env).
+- Debian paths are derived from `IRONGRINDR_NGINX_SITE_NAME` in [`conf/paths.env`](../conf/paths.env).
 - The machine site directory is `/var/www/irongrindr`.
 - The machine document root is `/var/www/irongrindr/html`.
 - The vhost is installed at `/etc/nginx/sites-available/irongrindr` and enabled from `/etc/nginx/sites-enabled/irongrindr`.

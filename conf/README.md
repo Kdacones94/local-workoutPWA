@@ -1,15 +1,20 @@
-# Environment and storage locations
+# Configuration
 
-This folder holds the file-location variables for IronGrindr. Edit [`paths.env`](./paths.env) when a storage path needs to change.
-
-Vite client settings still live in the project-root files `.env.development`, `.env.staging`, and `.env.production`. Those `VITE_*` values are bundled into the PWA. The path variables in this folder stay on the machine and are loaded by the publish, icon, and companion scripts. `env/paths.env` is gitignored. If it is missing, the loaders copy [`paths.example.env`](./paths.example.env).
+This folder is the single configuration location for IronGrindr. nginx templates, Vite environment files, and machine storage paths all live here.
 
 ## Files
 
 | File | Purpose |
 | :--- | :--- |
+| `nginx.local.conf` | Local Debian nginx vhost template |
+| `nginx.conf` | Standalone Docker nginx config |
+| `nginx.compose.conf` | Compose nginx config with `/api` proxy |
 | `paths.env` | Active storage and hosting locations for this machine |
 | `paths.example.env` | Documented defaults for a new checkout |
+| `.env.example` | Documented Vite client defaults |
+| `.env.development` / `.env.staging` / `.env.production` | Vite client settings for each build mode |
+
+Vite `VITE_*` values are bundled into the PWA. Path variables stay on the machine and are loaded by the publish, icon, and companion scripts. `conf/paths.env` and the machine `.env.*` files are gitignored. If `paths.env` is missing, the loaders copy [`paths.example.env`](./paths.example.env).
 
 ## Path variables
 
@@ -25,7 +30,7 @@ Vite client settings still live in the project-root files `.env.development`, `.
 | `IRONGRINDR_VHOST_DIR` | `vhost/html` | Project document root |
 | `IRONGRINDR_VHOST_BACKUP_DIR` | `vhost/html.backup` | Previous published document-root copy |
 | `IRONGRINDR_NGINX_SITE_NAME` | `irongrindr` | nginx site name used to derive Debian paths |
-| `IRONGRINDR_NGINX_CONF_SRC` | `nginx.local.conf` | Project nginx vhost template |
+| `IRONGRINDR_NGINX_CONF_SRC` | `conf/nginx.local.conf` | Project nginx vhost template |
 | `IRONGRINDR_NGINX_PORT` | `8080` | Local nginx listen port rendered into the installed vhost |
 | `DATABASE_FILE` | `irongrindr.db` | Optional local companion SQLite file |
 | `IRONGRINDR_COMPANION_DATABASE_FILE` | `/data/irongrindr.db` | Docker / Compose companion SQLite file |
@@ -59,7 +64,7 @@ npm run generate:icons
 npm run publish:nginx
 ```
 
-`scripts/load-paths.sh` and `scripts/load_paths.py` read `env/paths.env` and resolve relative paths against the project root. Existing shell variables override the file, so a one-off publish can still use:
+`scripts/load-paths.sh` and `scripts/load_paths.py` read `conf/paths.env` and resolve relative paths against the project root. Existing shell variables override the file, so a one-off publish can still use:
 
 ```bash
 IRONGRINDR_NGINX_SITE_NAME=irongrindr npm run publish:nginx

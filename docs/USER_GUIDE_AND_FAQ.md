@@ -97,9 +97,9 @@ Tap the **`?` Help** button in the top navigation bar—or the inline **`?`** bu
 - **Can I encrypt my backups?**
   Yes. Enter a passphrase in **Database → Encrypted Backup Vault (AES-256-GCM)** to derive a PBKDF2-SHA256 key in Web Crypto and export a `.strongvault.json` archive.
 - **Do I need the Python FastAPI Docker container?**
-  No, it is completely optional. The installed PWA already runs browser-local SQLite 3 WASM with zero backend. Companion sync stays off unless you configure a URL. If a companion is configured, the app checks once at startup and again when you return to the PWA or tap Test Connection. It does not keep polling a server that is not running.
+  No, it is completely optional. The installed PWA already runs browser-local SQLite 3 WASM with zero backend. The companion code lives in `companion/` and is not used unless you configure a URL. If a companion is configured, the app checks once at startup and again when you return to the PWA or tap Test Connection. It does not keep polling a server that is not running.
 - **Where do the built files and local nginx site live?**
-  The Vite build writes `dist/`. `npm run publish:nginx` copies that build into the project document root `vhost/html`, then installs it at `/var/www/irongrindr/html`. The vhost lives in `/etc/nginx/sites-available/irongrindr` and is enabled from `/etc/nginx/sites-enabled/irongrindr`. Those machine paths are derived from the site name in `env/paths.env`. The default local nginx URL is `http://localhost:8080`.
+  The Vite build writes `dist/`. `npm run publish:nginx` copies that build into the project document root `vhost/html`, then installs it at `/var/www/irongrindr/html`. The vhost lives in `/etc/nginx/sites-available/irongrindr` and is enabled from `/etc/nginx/sites-enabled/irongrindr`. Those machine paths are derived from the site name in `conf/paths.env`. The default local nginx URL is `http://localhost:8080`.
 
 ---
 

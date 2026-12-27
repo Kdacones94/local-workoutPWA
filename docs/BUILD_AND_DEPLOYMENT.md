@@ -34,7 +34,7 @@ Behind the scenes, `scripts/build.sh` runs:
    - `dist/sql-wasm.wasm` and `dist/sql-wasm-browser.wasm`
 
 ### Environment-Specific Builds
-Vite automatically loads `.env.development`, `.env.staging`, or `.env.production` based on `--mode`, or consumes explicit shell environment variables. File storage locations are separate and live in [`env/paths.env`](../env/paths.env):
+Vite loads `conf/.env.development`, `conf/.env.staging`, or `conf/.env.production` based on `--mode`, or consumes explicit shell environment variables. File storage locations are separate and live in [`conf/paths.env`](../conf/paths.env):
 
 ```bash
 # Development build
@@ -61,7 +61,7 @@ IronGrindr runs an authentic **SQLite 3 engine compiled to WebAssembly (`sql.js`
 3. In `vite.config.ts`, `workbox.navigateFallbackDenylist` includes `[/^\/api\//, /\.wasm$/]`. This guarantees the service worker **never** intercepts `/sql-wasm.wasm` with `index.html` (which would cause `CompileError: module doesn't start with '\0asm'`).
 4. `workbox.globPatterns` includes `wasm` so Workbox precaches both binaries for 100% offline SQL execution and `.sqlite` file export/import.
 
-### Critical Nginx Configuration (`nginx.conf` & `nginx.compose.conf`)
+### Critical Nginx Configuration (`conf/nginx.conf` & `conf/nginx.compose.conf`)
 When hosting outside Vite, including local nginx or the optional Docker image, ensure `.wasm` files always return `Content-Type: application/wasm`:
 
 ```nginx
@@ -93,52 +93,53 @@ npm run build
 npm run publish:nginx
 ```
 
-`scripts/publish-nginx.sh` reads storage locations from [`env/paths.env`](../env/paths.env). It copies `IRONGRINDR_DIST_DIR` to the project document root `IRONGRINDR_VHOST_DIR` and keeps a backup at `IRONGRINDR_VHOST_BACKUP_DIR`. `scripts/install-nginx-site.sh` then stages that tree beside the live document root, swaps it into `IRONGRINDR_NGINX_ROOT` (`/var/www/irongrindr/html`), installs the rendered vhost in `/etc/nginx/sites-available/irongrindr`, enables it from `/etc/nginx/sites-enabled/irongrindr`, and reloads nginx. [`nginx.local.conf`](../nginx.local.conf) stays a template: the installed file is rendered from the site name, document root, and listen port. The vhost serves `.wasm` as `application/wasm` and falls back to `index.html` for the SPA. Print the resolved locations with `npm run show:paths`.
+`scripts/publish-nginx.sh` reads storage locations from [`conf/paths.env`](../conf/paths.env). It copies `IRONGRINDR_DIST_DIR` to the project document root `IRONGRINDR_VHOST_DIR` and keeps a backup at `IRONGRINDR_VHOST_BACKUP_DIR`. `scripts/install-nginx-site.sh` then stages that tree beside the live document root, swaps it into `IRONGRINDR_NGINX_ROOT` (`/var/www/irongrindr/html`), installs the rendered vhost in `/etc/nginx/sites-available/irongrindr`, enables it from `/etc/nginx/sites-enabled/irongrindr`, and reloads nginx. [`conf/nginx.local.conf`](../conf/nginx.local.conf) stays a template: the installed file is rendered from the site name, document root, and listen port. The vhost serves `.wasm` as `application/wasm` and falls back to `index.html` for the SPA. Print the resolved locations with `npm run show:paths`.
 
 One-time machine setup lives in `scripts/setup-nginx.sh`. That step adds `include /etc/nginx/sites-enabled/*;` when it is missing and removes leftover `/srv/nginx` or `conf.d` installs. This machine already has the include.
 
 ## 4. Building & Running the Docker Containers
 
-### Target 1: Standalone PWA Container (`Dockerfile`)
+### Target 1: Standalone PWA Container (`docker/Dockerfile`)
 Uses a two-stage multi-arch friendly build:
 - **Stage 1 (`node:20-alpine`)**: Installs dependencies, passes environment build-args (`VITE_APP_ENV`, `VITE_API_BASE_URL`, `VITE_ENABLE_COMPANION_SYNC`, `VITE_DEFAULT_UNIT`), runs `npm run lint && npm run build`, and asserts both `.wasm` files exist in `/app/dist`.
-- **Stage 2 (`nginx:1.27-alpine`)**: Serves `/usr/share/nginx/html` with `nginx.conf` on port `80` and configures container healthchecks (`wget http://localhost/`).
+- **Stage 2 (`nginx:1.27-alpine`)**: Serves `/usr/share/nginx/html` with `conf/nginx.conf` on port `80` and configures container healthchecks (`wget http://localhost/`).
 
 ```bash
 # Build production container
-docker build -t irongrindr-pwa:latest .
+docker build -f docker/Dockerfile -t irongrindr-pwa:latest .
 
 # Build staging container with companion sync enabled
 docker build \
   --build-arg VITE_APP_ENV=staging \
   --build-arg VITE_API_BASE_URL=/api \
   --build-arg VITE_ENABLE_COMPANION_SYNC=true \
+  -f docker/Dockerfile \
   -t irongrindr-pwa:staging .
 
 # Run on http://localhost:3000
 docker run -d --name irongrindr_pwa -p 3000:80 --restart unless-stopped irongrindr-pwa:latest
 ```
 
-### Target 2: Companion FastAPI SQLite WAL Container (`Dockerfile.api`)
-Packages the optional Python 3.11 FastAPI backend (`main.py`, `routers/`, `services/`, `domain/`, `config/`) with persistent SQLite WAL storage mounted at `/data/irongrindr.db`:
+### Target 2: Companion FastAPI SQLite WAL Container (`docker/Dockerfile.api`)
+Packages the optional Python 3.11 FastAPI backend from [`companion/`](../companion/README.md) with persistent SQLite WAL storage mounted at `/data/irongrindr.db`:
 
 ```bash
-docker build -f Dockerfile.api -t irongrindr-api:latest .
+docker build -f docker/Dockerfile.api -t irongrindr-api:latest .
 docker run -d --name irongrindr_api -p 8000:8000 -v irongrindr_data:/data irongrindr-api:latest
 ```
 
-### Target 3: Full-Stack Docker Compose (`docker-compose.yml`)
-Orchestrates both `irongrindr-pwa` (`:3000`) and `irongrindr-api` (`:8000`) with automatic health-checked startup ordering and a shared `/api/` reverse proxy via `nginx.compose.conf`:
+### Target 3: Full-Stack Docker Compose (`docker/docker-compose.yml`)
+Orchestrates both `irongrindr-pwa` (`:3000`) and `irongrindr-api` (`:8000`) with automatic health-checked startup ordering and a shared `/api/` reverse proxy via `conf/nginx.compose.conf`:
 
 ```bash
 # Start both services in detached mode
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 
 # Tail logs
-docker compose logs -f
+docker compose -f docker/docker-compose.yml logs -f
 
 # Tear down (keeps persistent SQLite volume)
-docker compose down
+docker compose -f docker/docker-compose.yml down
 ```
 
 ---
@@ -155,7 +156,7 @@ This executes `scripts/verify-commit.sh`:
 1. `npm run lint` (`tsc --noEmit`)
 2. `npm run test:unit` (`tsx --test tests/unit/*.test.ts`)
 3. `npm run test:functional` (`tsx --test tests/functional/*.test.ts` including SQLite WASM `.sqlite` roundtrips and `.wasm` header byte checks)
-4. `python3 -m py_compile ...` on all FastAPI backend modules
+4. `python3 -m py_compile ...` on the FastAPI modules in `companion/`
 5. `bash ./scripts/build.sh` (production Vite + Workbox + WASM bundle check, including `dist/manifest.json`)
 
 ## 6. GitHub Actions, manifests, SBOM, and tagged betas

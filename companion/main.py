@@ -1,6 +1,12 @@
 import os
+import sys
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import AsyncIterator
+
+COMPANION_DIR = Path(__file__).resolve().parent
+if str(COMPANION_DIR) not in sys.path:
+    sys.path.insert(0, str(COMPANION_DIR))
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

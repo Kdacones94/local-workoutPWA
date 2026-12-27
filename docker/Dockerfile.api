@@ -1,5 +1,7 @@
 # ==========================================
-# Strong Tracker API - FastAPI + SQLite WAL
+# IronGrindr API - FastAPI + SQLite WAL
+# Build from the project root:
+#   docker build -f docker/Dockerfile.api .
 # ==========================================
 FROM python:3.11-slim
 
@@ -16,11 +18,9 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py .
-COPY config ./config
-COPY domain ./domain
-COPY routers ./routers
-COPY services ./services
+COPY companion ./companion
+COPY scripts/load_paths.py ./scripts/load_paths.py
+COPY conf ./conf
 
 RUN mkdir -p /data
 
@@ -29,4 +29,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
     CMD curl -fsS http://localhost:8000/api/health || exit 1
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "main:app", "--app-dir", "/app/companion", "--host", "0.0.0.0", "--port", "8000"]

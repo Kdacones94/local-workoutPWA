@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Load IronGrindr storage-location variables from env/paths.env.
+# Load IronGrindr storage-location variables from conf/paths.env.
 # Existing environment variables win over the file.
 
 ROOT_DIR="${ROOT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
-PATHS_FILE="${IRONGRINDR_PATHS_FILE:-${ROOT_DIR}/env/paths.env}"
-PATHS_EXAMPLE="${ROOT_DIR}/env/paths.example.env"
+PATHS_FILE="${IRONGRINDR_PATHS_FILE:-${ROOT_DIR}/conf/paths.env}"
+PATHS_EXAMPLE="${ROOT_DIR}/conf/paths.example.env"
 
 resolve_path() {
   local value="$1"
@@ -19,7 +19,7 @@ resolve_path() {
 }
 
 ensure_paths_file() {
-  if [ ! -f "${PATHS_FILE}" ] && [ -f "${PATHS_EXAMPLE}" ] && [ "${PATHS_FILE}" = "${ROOT_DIR}/env/paths.env" ]; then
+  if [ ! -f "${PATHS_FILE}" ] && [ -f "${PATHS_EXAMPLE}" ] && [ "${PATHS_FILE}" = "${ROOT_DIR}/conf/paths.env" ]; then
     cp "${PATHS_EXAMPLE}" "${PATHS_FILE}"
   fi
 }
@@ -60,7 +60,7 @@ IRONGRINDR_ICON_OUTPUT_DIR="$(resolve_path "${IRONGRINDR_ICON_OUTPUT_DIR:-applic
 IRONGRINDR_DOCS_ICON="$(resolve_path "${IRONGRINDR_DOCS_ICON:-docs/images/app-icon.png}")"
 IRONGRINDR_VHOST_DIR="$(resolve_path "${IRONGRINDR_VHOST_DIR:-vhost/html}")"
 IRONGRINDR_VHOST_BACKUP_DIR="$(resolve_path "${IRONGRINDR_VHOST_BACKUP_DIR:-vhost/html.backup}")"
-IRONGRINDR_NGINX_CONF_SRC="$(resolve_path "${IRONGRINDR_NGINX_CONF_SRC:-nginx.local.conf}")"
+IRONGRINDR_NGINX_CONF_SRC="$(resolve_path "${IRONGRINDR_NGINX_CONF_SRC:-conf/nginx.local.conf}")"
 IRONGRINDR_NGINX_SITE_NAME="${IRONGRINDR_NGINX_SITE_NAME:-irongrindr}"
 IRONGRINDR_NGINX_PARENT="${IRONGRINDR_NGINX_PARENT:-/var/www/${IRONGRINDR_NGINX_SITE_NAME}}"
 IRONGRINDR_NGINX_ROOT="${IRONGRINDR_NGINX_ROOT:-${IRONGRINDR_NGINX_PARENT}/html}"

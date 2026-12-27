@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine
 def _database_file_from_paths_env() -> str | None:
     import sys
 
-    scripts_dir = Path(__file__).resolve().parents[1] / "scripts"
+    scripts_dir = Path(__file__).resolve().parents[2] / "scripts"
     if str(scripts_dir) not in sys.path:
         sys.path.insert(0, str(scripts_dir))
     from load_paths import load_paths

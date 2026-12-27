@@ -1,6 +1,6 @@
 # Multi-Environment GitHub Setup (`development`, `staging`, `production`)
 
-**IronGrindr** ships with a build-once GitHub Actions pipeline (`.github/workflows/ci-and-deploy.yml`) and matching Vite environment files (`.env.development`, `.env.staging`, `.env.production`).
+**IronGrindr** ships with a build-once GitHub Actions pipeline (`.github/workflows/ci-and-deploy.yml`) and matching Vite environment files (`conf/.env.development`, `conf/.env.staging`, `conf/.env.production`).
 
 > **Immutable App Name Rule:** There is intentionally **no** app-name environment variable or runtime override anywhere in the codebase. Every environment builds and serves **IronGrindr** with its hardcoded name and dark-emerald Liquid Glass branding.
 
@@ -26,9 +26,9 @@ All browser-visible build variables are typed in `src/vite-env.d.ts`:
 | `VITE_API_BASE_URL` | URL or `/api` or `""` | `""` | Default companion API endpoint before user overrides in Settings (`sl_backend_url`) |
 | `VITE_ENABLE_COMPANION_SYNC` | `true` \| `false` | `false` | Enables or suppresses optional companion backend `PUT`/`POST` sync calls |
 | `VITE_DEFAULT_UNIT` | `lbs` \| `kg` | `lbs` | Initial unit preference for fresh browser profiles |
-| `DATABASE_FILE` *(Server only)* | File path | `irongrindr.db` locally, `/data/irongrindr.db` in Compose | FastAPI + SQLModel SQLite WAL path. Local default comes from `env/paths.env` |
+| `DATABASE_FILE` *(Server only)* | File path | `irongrindr.db` locally, `/data/irongrindr.db` in Compose | FastAPI + SQLModel SQLite WAL path. Local default comes from `conf/paths.env` |
 
-Storage locations for the built PWA, project vhost, nginx static root, icons, and companion SQLite files are configured in [`env/paths.env`](../env/paths.env), not in the Vite `.env.*` files. See [`env/README.md`](../env/README.md).
+Storage locations for the built PWA, project vhost, nginx static root, icons, and companion SQLite files are configured in [`conf/paths.env`](../conf/paths.env), not in the Vite `.env.*` files. See [`conf/README.md`](../conf/README.md).
 
 > Never place secrets into `VITE_*` variables. Vite inlines every `VITE_*` variable into client JavaScript bundles. Store registry tokens or deploy credentials in **GitHub Environment Secrets**.
 
