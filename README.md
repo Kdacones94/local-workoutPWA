@@ -47,6 +47,7 @@ IronGrindr is a local-first Progressive Web App. You do **not** need Docker, Fas
 ### Prerequisites
 - **Node.js 20+** and **npm**
 - *(Optional)* **nginx** on this machine if you want a local virtual host for the built files
+- *(Optional)* **Python 3** to serve `dist/` with `python3 -m http.server`
 - *(Optional)* **Python 3.11+** or **Docker** only if you want the companion FastAPI SQLite WAL server
 
 ```bash
@@ -61,19 +62,45 @@ npm start
 # Open http://localhost:3000 and use Install App / Add to Home Screen
 ```
 
+nginx is optional. The built app runs from `dist/` on a plain static server.
+
+Another same-computer option after the build:
+
+```bash
+python3 -m http.server --directory dist
+```
+
+Open the localhost URL that server prints.
+
 After the first successful load, the service worker caches the app files. Later launches open from that cache. Workouts stay in the browser SQLite database (persisted with IndexedDB / OPFS). IndexedDB is the on-device database store, not the HTTP cache.
+
+### Phones, HTTPS, and the site root
+
+`http://localhost` is a secure context on the same computer. Phones and other devices need HTTPS, with the app at the site root. The service worker, install, Web Crypto, and OPFS need a secure context.
+
+Plain HTTP on the local network can show the UI. Install, offline use, and the encryption APIs stay unavailable on that HTTP address.
+
+Opening `dist/index.html` as a file stays blank.
+
+GitHub project Pages at `/local-workoutPWA/` fails. This build uses root-absolute URLs such as `/assets/...`, `/manifest.webmanifest`, and `/sql-wasm-browser.wasm`.
+
+On iPhone, open the HTTPS URL in Safari, then Share, then Add to Home Screen.
 
 ### Run the committed `dist/` build
 
-On every push to `main`, [`.github/workflows/commit-pwa-build.yml`](./.github/workflows/commit-pwa-build.yml) builds the PWA and commits the complete browser-ready output into [`dist/`](./dist/): HTML, JS, CSS, fonts, both manifests, the service worker, icons, and the SQLite WASM files. Clone or download the repository, then serve that folder as the site root. Opening `dist/index.html` as a `file://` page will not load the service worker or WASM runtime.
+`main` does not include `dist/` yet. Build locally with the steps above, then serve `dist/`.
+
+After a built `dist/` is on `main`, clone or download the repository and serve that folder as the site root. A local build is still the way to get files from the current source. Opening `dist/index.html` as a file stays blank.
 
 ```bash
-# From the repository root, after clone or download
-python3 -m http.server 3000 --directory dist
-# Open http://localhost:3000
+# From the repository root, after dist/ is on main
+python3 -m http.server --directory dist
+# Open the localhost URL that server prints
 ```
 
-The same `dist/` tree is the deployable static site. Point nginx, GitHub Pages, or another static host at `dist/` (or copy its contents to the document root). Serve `.wasm` as `application/wasm`. The workflow needs **Settings → Actions → General → Workflow permissions** set to **Read and write** so it can commit `dist/` back to `main`.
+The same `dist/` tree is the deployable static site. Point a static host at `dist/` (or copy its contents to the document root) and serve it over HTTPS at the site root. Serve `.wasm` as `application/wasm`. GitHub project Pages at `/local-workoutPWA/` fails with this build.
+
+When [`.github/workflows/commit-pwa-build.yml`](./.github/workflows/commit-pwa-build.yml) is on `main`, that workflow builds the PWA and commits the complete browser-ready output into `dist/`. The workflow needs **Settings → Actions → General → Workflow permissions** set to **Read and write** so it can commit `dist/` back to `main`.
 
 ### Optional: serve the same files with local nginx
 
@@ -115,7 +142,7 @@ The project root keeps the README, packaging files (`package.json`, `package-loc
 ## Documentation Index
 
 - **[Build & Deployment Guide (PWA, WebAssembly & Docker)](./docs/BUILD_AND_DEPLOYMENT.md)** — Production Vite + Workbox PWA builds, `.wasm` MIME type requirements, standalone Nginx Docker container, and full-stack Compose setup.
-- **[Deployment Runbook](./docs/DEPLOYMENT.md)** — PWA-first hosting, local nginx, and optional Docker or Compose.
+- **[Deployment Runbook](./docs/DEPLOYMENT.md)** — PWA-first hosting on a plain static server, HTTPS for phones, local nginx, and optional Docker or Compose.
 - **[GitHub Environments & Variables](./docs/GITHUB_ENVIRONMENTS.md)** — Build-once Actions, verified artifacts, SBOM, immutable tagged beta releases, and environment variables.
 - **[Project Structure & Architecture](./docs/PROJECT_STRUCTURE.md)** — Complete codebase map, React component inventory, IndexedDB/SQLite WASM schemas, and FastAPI companion endpoints.
 - **[Configuration](./conf/README.md)** — nginx templates, Vite environment files, and path variables for `dist/`, the project document root, nginx site directory, icons, and companion SQLite files.

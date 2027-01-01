@@ -1,6 +1,6 @@
 # Build & Deployment Instructions (PWA, WebAssembly & Docker)
 
-This guide documents how **IronGrindr** (**Local-First & Open Source**) compiles into a standalone Progressive Web App, how WebAssembly SQLite 3 (`.wasm`) assets are packaged and served cleanly, and how to host those same static files with local nginx or optional containers.
+This guide documents how **IronGrindr** (**Local-First & Open Source**) compiles into a standalone Progressive Web App, how WebAssembly SQLite 3 (`.wasm`) assets are packaged and served cleanly, and how to host those same static files on a plain static server, with local nginx, or with optional containers. nginx is optional.
 
 ---
 
@@ -19,9 +19,13 @@ npm run build:verify
 npm start
 ```
 
-The primary deployment is the installable PWA in `dist/`. After the first load, the service worker serves cached app files and workouts persist in the browser SQLite database. Docker is optional.
+The primary deployment is the installable PWA in `dist/`. After the first load, the service worker serves cached app files and workouts persist in the browser SQLite database. Docker is optional. nginx is optional. The built app runs from `dist/` on a plain static server.
 
-GitHub Actions also commits that same `dist/` tree on `main` through [`.github/workflows/commit-pwa-build.yml`](../.github/workflows/commit-pwa-build.yml). Serve the committed folder with `python3 -m http.server 3000 --directory dist`, or copy it to a static host. The workflow file sets `permissions.contents: write`; the repository Actions setting must allow read and write so the commit can land on `main`.
+On the same computer, serve the build with `npm start` or `python3 -m http.server --directory dist`, then open the localhost URL. Phones and other devices need HTTPS, with `dist/` at the site root. See [`docs/DEPLOYMENT.md`](./DEPLOYMENT.md) for local-network HTTP limits, opening `dist/index.html` as a file, GitHub project Pages, and iPhone install.
+
+`main` does not include `dist/` yet. Build locally first. After a built `dist/` is on `main`, serve that committed folder the same way.
+
+When [`.github/workflows/commit-pwa-build.yml`](../.github/workflows/commit-pwa-build.yml) is on `main`, GitHub Actions builds the PWA and commits `dist/`. The workflow file sets `permissions.contents: write`; the repository Actions setting must allow read and write so the commit can land on `main`.
 
 Behind the scenes, `scripts/build.sh` runs:
 1. `npm run lint` (`tsc --noEmit`)
