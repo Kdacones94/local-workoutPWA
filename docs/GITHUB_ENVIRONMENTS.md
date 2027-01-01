@@ -71,3 +71,5 @@ Reusable actions live under `.github/actions/`. Later jobs fetch the verified ar
    - Publishes a GitHub prerelease.
    - Refuses to overwrite an existing tag release or replace assets on an already published release.
 5. You can also trigger the workflow on demand from **Actions → IronGrindr CI & Release → Run workflow**.
+
+A separate workflow, [`.github/workflows/commit-pwa-build.yml`](../.github/workflows/commit-pwa-build.yml), rebuilds the PWA on `main` and commits the complete `dist/` folder so the runnable app is in the repository. Grant the workflow read and write repository contents under **Settings → Actions → General → Workflow permissions**.

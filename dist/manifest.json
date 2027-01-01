@@ -1,0 +1,29 @@
+{
+  "name": "IronGrindr \u2014 Local-First & Open Source",
+  "short_name": "IronGrindr",
+  "description": "IronGrindr (Local-First & Open Source): For the people who use the gym to work out. Embedded SQLite 3 WASM, supersets, RPE, and Strong CSV compatibility.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#030604",
+  "theme_color": "#030604",
+  "lang": "en",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

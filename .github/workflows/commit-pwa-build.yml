@@ -1,0 +1,107 @@
+name: Commit PWA build artifacts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: commit-pwa-build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-commit:
+    name: Build PWA and commit dist
+    # Skip the follow-up push created by this workflow so the artifact commit
+    # does not rebuild itself. Source pushes and manual runs still rebuild.
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+          cache: npm
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build verified PWA into dist/
+        run: npm run build:verify
+
+      - name: Confirm every browser-ready file is present
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          dist = Path("dist")
+          required = [
+              "index.html",
+              "sw.js",
+              "manifest.webmanifest",
+              "manifest.json",
+              "pwa-192x192.png",
+              "pwa-512x512.png",
+              "pwa-maskable-512x512.png",
+              "apple-touch-icon.png",
+              "favicon.ico",
+              "favicon-16x16.png",
+              "favicon-32x32.png",
+              "icon.svg",
+              "sql-wasm.wasm",
+              "sql-wasm-browser.wasm",
+          ]
+          missing = [name for name in required if not (dist / name).is_file()]
+          workbox = list(dist.glob("workbox-*.js"))
+          assets = list((dist / "assets").glob("*")) if (dist / "assets").is_dir() else []
+          js = [p for p in assets if p.suffix == ".js"]
+          css = [p for p in assets if p.suffix == ".css"]
+          fonts = [p for p in assets if p.suffix in {".woff", ".woff2"}]
+          if not workbox:
+              missing.append("workbox-*.js")
+          if not js:
+              missing.append("assets/*.js")
+          if not css:
+              missing.append("assets/*.css")
+          if not fonts:
+              missing.append("assets/*.{woff,woff2}")
+          html = (dist / "index.html").read_text(encoding="utf-8")
+          for token in ("/assets/", "/manifest.webmanifest"):
+              if token not in html:
+                  missing.append(f"index.html reference {token}")
+          for wasm in (dist / "sql-wasm.wasm", dist / "sql-wasm-browser.wasm"):
+              if wasm.is_file() and wasm.read_bytes()[:4] != b"\x00asm":
+                  raise SystemExit(f"{wasm} is not a WebAssembly binary")
+          if missing:
+              raise SystemExit("Missing PWA files: " + ", ".join(missing))
+          files = sorted(p.relative_to(dist).as_posix() for p in dist.rglob("*") if p.is_file())
+          print(f"dist/ contains {len(files)} files")
+          for name in files:
+              print(f"  {name}")
+          PY
+
+      - name: Commit complete dist/ on the default branch
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A dist
+          if git diff --cached --quiet; then
+            echo "dist/ already matches this build"
+            exit 0
+          fi
+          git commit -m "chore: commit PWA build artifacts [skip ci]"
+          git push origin HEAD:main

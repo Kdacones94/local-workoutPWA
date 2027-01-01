@@ -21,6 +21,8 @@ npm start
 
 The primary deployment is the installable PWA in `dist/`. After the first load, the service worker serves cached app files and workouts persist in the browser SQLite database. Docker is optional.
 
+GitHub Actions also commits that same `dist/` tree on `main` through [`.github/workflows/commit-pwa-build.yml`](../.github/workflows/commit-pwa-build.yml). Serve the committed folder with `python3 -m http.server 3000 --directory dist`, or copy it to a static host. The workflow file sets `permissions.contents: write`; the repository Actions setting must allow read and write so the commit can land on `main`.
+
 Behind the scenes, `scripts/build.sh` runs:
 1. `npm run lint` (`tsc --noEmit`)
 2. `rm -rf dist`
