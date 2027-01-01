@@ -11,7 +11,8 @@
 ├── .github/
 │   ├── actions/                   # Reusable build, fetch, verify, compare, deploy, and release actions
 │   └── workflows/
-│       └── ci-and-deploy.yml      # Build once, verify artifacts, compare screenshots, release or deploy
+│       ├── ci-and-deploy.yml      # Build once, verify artifacts, compare screenshots, release or deploy
+│       └── commit-pwa-build.yml   # Rebuild the PWA on main and commit the browser-ready dist/ folder
 ├── application/                   # Application identity, canonical icon, and generated icon sizes
 ├── companion/                     # Optional FastAPI companion; the PWA does not need it
 │   ├── main.py                    # Companion entry point and health check
@@ -67,6 +68,7 @@
 ├── tests/
 │   ├── unit/                      # Calculations, projections/Gainz Cliff, & Strong CSV tests
 │   └── functional/                # End-to-end SQLite WASM roundtrip, clean state & brand guards
+├── dist/                          # Committed production PWA (HTML, JS, CSS, manifests, SW, WASM)
 ├── index.html                     # Vite app entry
 ├── requirements.txt               # Python packages for the optional companion
 └── vite.config.ts / tsconfig.json # Tool configuration kept at the project root

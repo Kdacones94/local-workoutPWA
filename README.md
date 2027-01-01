@@ -63,6 +63,18 @@ npm start
 
 After the first successful load, the service worker caches the app files. Later launches open from that cache. Workouts stay in the browser SQLite database (persisted with IndexedDB / OPFS). IndexedDB is the on-device database store, not the HTTP cache.
 
+### Run the committed `dist/` build
+
+On every push to `main`, [`.github/workflows/commit-pwa-build.yml`](./.github/workflows/commit-pwa-build.yml) builds the PWA and commits the complete browser-ready output into [`dist/`](./dist/): HTML, JS, CSS, fonts, both manifests, the service worker, icons, and the SQLite WASM files. Clone or download the repository, then serve that folder as the site root. Opening `dist/index.html` as a `file://` page will not load the service worker or WASM runtime.
+
+```bash
+# From the repository root, after clone or download
+python3 -m http.server 3000 --directory dist
+# Open http://localhost:3000
+```
+
+The same `dist/` tree is the deployable static site. Point nginx, GitHub Pages, or another static host at `dist/` (or copy its contents to the document root). Serve `.wasm` as `application/wasm`. The workflow needs **Settings → Actions → General → Workflow permissions** set to **Read and write** so it can commit `dist/` back to `main`.
+
 ### Optional: serve the same files with local nginx
 
 nginx can host the built PWA as static files. This is not PHP.
