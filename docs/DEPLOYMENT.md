@@ -2,7 +2,7 @@
 
 > **Local-First & Open Source** · For the people who use the gym to work out — doesn't tell you anyone's location based on distance in feet!
 
-This runbook covers the installable PWA, local nginx hosting, and the optional Docker and Compose targets. For Vite, WebAssembly (`sql.js`), and container build details, see [`docs/BUILD_AND_DEPLOYMENT.md`](./BUILD_AND_DEPLOYMENT.md) and [`docs/GITHUB_ENVIRONMENTS.md`](./GITHUB_ENVIRONMENTS.md).
+This runbook covers the installable PWA, serving the built files on a plain static server, local nginx hosting, and the optional Docker and Compose targets. nginx is optional. For Vite, WebAssembly (`sql.js`), and container build details, see [`docs/BUILD_AND_DEPLOYMENT.md`](./BUILD_AND_DEPLOYMENT.md) and [`docs/GITHUB_ENVIRONMENTS.md`](./GITHUB_ENVIRONMENTS.md).
 
 ---
 
@@ -21,15 +21,39 @@ This runbook covers the installable PWA, local nginx hosting, and the optional D
 
 ## 2. Primary path: install the PWA
 
+nginx is optional. `npm run build` writes the app into `dist/`. A plain static server can host that folder when `dist/` is the site root.
+
+On the same computer:
+
 ```bash
 npm install
 npm run build
 npm start
 ```
 
-Open `http://localhost:3000`, install the app, then use it offline. No companion API is required.
+Or, after the build:
 
-`npm run build` writes both `dist/manifest.webmanifest` and `dist/manifest.json`. Local nginx on port 8080 is HTTP and is meant for this computer. Opening that site from a phone on the LAN needs HTTPS later, because install, the service worker, and encrypted backups require a secure context.
+```bash
+python3 -m http.server --directory dist
+```
+
+Open the localhost URL. `npm start` serves `http://localhost:3000`. Python prints its own URL. Install the app, then use it offline. No companion API is required.
+
+`main` does not include `dist/` yet. Build locally first. After a built `dist/` is on `main`, serve that committed folder the same way. A local build is still the way to produce files from the current source.
+
+`npm run build` writes both `dist/manifest.webmanifest` and `dist/manifest.json`. Local nginx on port 8080 is HTTP and is meant for this computer.
+
+### Phones, other devices, and HTTPS
+
+`http://localhost` is a secure context on the same computer. Phones and other devices need HTTPS, with the app at the site root. The service worker, install, Web Crypto, and OPFS need a secure context.
+
+Plain HTTP on the local network can show the UI. Install, offline use, and the encryption APIs need the HTTPS URL. Encrypted backups use Web Crypto, which requires HTTPS or localhost.
+
+Opening `dist/index.html` as a file stays blank. The built page requests `/assets/...`, `/manifest.webmanifest`, and `/sql-wasm-browser.wasm` from the site root.
+
+GitHub project Pages at `/local-workoutPWA/` fails, because this build uses those root-absolute URLs.
+
+On iPhone, open the HTTPS URL in Safari, then Share, then Add to Home Screen.
 
 ### Optional local nginx
 
